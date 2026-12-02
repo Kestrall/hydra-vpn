@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BigVPN</title>
+<style>
+:root{
+  --bg:#07090f; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.08); --txt:#e8ecf4; --mut:#8a93a6;
+  --acc:#7c5cff; --acc2:#22d3ee; --ok:#34d399; --warn:#fbbf24; --ko:#f87171; --r:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);
+  background:radial-gradient(1200px 600px at 10% -10%,rgba(124,92,255,.25),transparent 60%),
+             radial-gradient(900px 500px at 110% 10%,rgba(34,211,238,.15),transparent 60%),var(--bg);
+  min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 30px rgba(124,92,255,.45)}
+.brand small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);font-size:13px;color:var(--mut)}
+.pill b{color:var(--txt);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card h2{margin:0 0 14px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;
+  display:flex;justify-content:space-between;align-items:center;gap:8px}
+.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}
+.span5{grid-column:span 5}.span4{grid-column:span 4}.span3{grid-column:span 3}
+@media(max-width:900px){.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.span3{grid-column:span 6}}
+
+/* héro */
+.hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.orb{position:relative;width:150px;height:150px;flex:none;display:grid;place-items:center}
+.orb .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--c,var(--mut));opacity:.9}
+.orb .ring.p{animation:pulse 2.4s ease-out infinite}.orb .ring.p2{animation-delay:1.2s}
+.orb .core{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;font-size:54px;
+  background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.12),rgba(255,255,255,.02));
+  border:1px solid var(--line);box-shadow:0 0 60px -10px var(--c,transparent)}
+.orb.connecting .ring{border-style:dashed;animation:spin 3s linear infinite}
+@keyframes pulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero-info{flex:1;min-width:240px}
+.state{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+.server{font-size:34px;font-weight:750;letter-spacing:-.03em;margin:4px 0 6px}
+.where{color:var(--mut);font-size:15px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{font-size:12.5px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--mut)}
+.chip b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;color:#fff;
+  background:linear-gradient(135deg,var(--acc),#5b8cff);box-shadow:0 6px 20px -6px rgba(124,92,255,.7);transition:.15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.1)} button:disabled{opacity:.5;cursor:wait;transform:none}
+button.ghost{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--line);color:var(--txt)}
+button.danger{background:rgba(248,113,113,.12);box-shadow:none;border:1px solid rgba(248,113,113,.35);color:#fecaca}
+button.sm{padding:7px 11px;font-size:12.5px;border-radius:9px}
+.alert{margin-top:14px;padding:11px 14px;border-radius:12px;font-size:14px;background:rgba(248,113,113,.1);
+  border:1px solid rgba(248,113,113,.35);color:#fecaca}
+
+/* métriques */
+.metric .v{font-size:32px;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.metric .v small{font-size:14px;color:var(--mut);font-weight:600;margin-left:3px}
+.metric .s{color:var(--mut);font-size:13px;margin-top:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,var(--mut));margin-right:6px}
+canvas{width:100%;height:150px;display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);font-weight:500;text-transform:none;letter-spacing:0}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+/* serveurs */
+input{font:inherit;font-size:14px;color:var(--txt);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none}
+input:focus{border-color:var(--acc)}
+.search{width:100%;margin-bottom:14px}
+.servers{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:340px;overflow:auto;padding-right:4px}
+.srv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);
+  border:1px solid transparent;cursor:pointer;transition:.12s;font-size:14px}
+.srv:hover{background:rgba(255,255,255,.08)} .srv .f{font-size:22px} .srv small{display:block;color:var(--mut);font-size:11.5px}
+.srv.sel{border-color:var(--acc);background:rgba(124,92,255,.14)}
+.srv.cur .f{filter:drop-shadow(0 0 8px var(--ok))}
+.srv.rand{grid-column:1/-1;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(34,211,238,.1))}
+
+/* interrupteurs */
+.row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:0}
+.row p{margin:3px 0 0;color:var(--mut);font-size:13px}
+.sw{position:relative;width:50px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;border-radius:999px;background:rgba(255,255,255,.12);transition:.2s;cursor:pointer}
+.sw span:before{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+span{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+.sw input:checked+span:before{transform:translateX(22px)}
+.th{display:flex;gap:10px;margin-top:10px}.th label{flex:1;font-size:12px;color:var(--mut)}.th input{width:100%;margin-top:5px}
+
+/* comptes, journal */
+.acc{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.acc:first-child{border-top:0}.acc .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(52,211,153,.15);color:var(--ok)}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.add input{flex:1;min-width:140px}
+.log{max-height:240px;overflow:auto;font-size:13px}
+.log div{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.log div:first-child{border-top:0}
+.log time{color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
+.empty{color:var(--mut);font-size:13px}
+.stgrid{display:grid;grid-template-columns:1fr 2fr;gap:22px;margin-top:6px}@media(max-width:900px){.stgrid{grid-template-columns:1fr}}
+h3{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 10px}
+.verdict{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:4px 0 8px;font-size:12.5px;font-weight:600}
+.verdict div{display:grid;place-items:center;min-width:0;white-space:nowrap;overflow:hidden}
+.vtxt{color:var(--mut);font-size:13.5px;margin-bottom:16px;line-height:1.5}
+.blocks .b{display:grid;grid-template-columns:120px 1fr 70px;align-items:center;gap:10px;font-size:13px;margin:8px 0}
+.blocks .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}.blocks .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.tbl{max-height:360px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;position:sticky;top:0;background:#10131c}
+td{padding:7px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{display:inline-flex;align-items:center;gap:8px}.note i{display:inline-block;height:6px;border-radius:4px;width:60px;background:rgba(255,255,255,.08);overflow:hidden}.note i b{display:block;height:100%}
+.seg{display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.seg button{flex:1;background:none;box-shadow:none;color:var(--mut);font-size:12.5px;padding:8px 6px;border-radius:9px}
+.seg button.on{background:linear-gradient(135deg,var(--acc),#5b8cff);color:#fff}
+.kshelp{color:var(--mut);font-size:12.5px;line-height:1.45;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;transition:.25s;
+  background:#161a26;border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:14px;z-index:9;
+  box-shadow:0 20px 50px rgba(0,0,0,.5);max-width:90vw}
+.toast.on{opacity:1;transform:translateX(-50%)} .toast.err{border-color:rgba(248,113,113,.5)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
+/* fournisseurs */
+.provs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.prov{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);
+  border:1px solid transparent;cursor:pointer;transition:.12s;font-size:14px;min-width:0}
+.prov:hover{background:rgba(255,255,255,.08)}.prov.sel{border-color:var(--acc);background:rgba(124,92,255,.14)}
+.prov .av{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:750;font-size:15px;color:#fff}
+.prov div{min-width:0}.prov b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prov small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdet{margin-top:14px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:13.5px;line-height:1.5}
+.pdet .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.pdet a{color:var(--acc2)}
+select{font:inherit;font-size:14px;color:var(--txt);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none}
+select option{background:#10131c}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mut);white-space:nowrap}
+.hint{color:var(--mut);font-size:12.5px;line-height:1.45;margin:10px 0 0}
+.use{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.use:first-of-type{border-top:0;padding-top:0}.use .n{flex:1;min-width:0}.use small{display:block;color:var(--mut);font-size:12px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:rgba(255,255,255,.07);padding:2px 7px;border-radius:7px;color:#c4b5fd}
+pre{max-height:320px;overflow:auto;font-size:11.5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-all;color:#b7c0d3}
+.srv.cc .f{font-size:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="logo">⚡</div><div>BigVPN<small id="sub">client VPN multi-fournisseur</small></div></div>
+    <div class="pill">Compte <b id="accTop">—</b></div>
+  </header>
+
+  <div class="grid">
+    <section class="card span12">
+      <div class="hero">
+        <div class="orb" id="orb"><div class="ring p"></div><div class="ring p p2"></div><div class="core" id="flag">🌐</div></div>
+        <div class="hero-info">
+          <div class="state" id="state">…</div>
+          <div class="server" id="server">—</div>
+          <div class="where" id="where"></div>
+          <div class="chips" id="chips"></div>
+          <div class="actions">
+            <button id="bNext" onclick="post('next')">🔀 Changer de serveur</button>
+            <button id="bPower" class="ghost" onclick="post(S.state==='off'||S.state==='auth_failed'?'on':'off')">Déconnecter</button>
+          </div>
+          <div id="alert"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card span3 metric"><h2>Ping</h2><div class="v" id="mPing">—</div><div class="s" id="mPingS"></div></section>
+    <section class="card span3 metric"><h2>Réception</h2><div class="v" id="mRx">—</div><div class="s" id="mRxS">en direct, tunnel</div></section>
+    <section class="card span3 metric"><h2>Émission</h2><div class="v" id="mTx">—</div><div class="s" id="mTxS">en direct, tunnel</div></section>
+    <section class="card span3 metric"><h2>Test de vitesse <button class="ghost sm" id="bSpeed" onclick="post('speedtest')">Tester</button></h2>
+      <div class="v" id="mSpeed">—</div><div class="s" id="mSpeedS">toutes les 20 min</div></section>
+
+    <section class="card span7"><h2>Débit · 2 min <span class="legend"><span><i style="background:var(--acc2)"></i>réception</span><span><i style="background:var(--acc)"></i>émission</span></span></h2><canvas id="cRate"></canvas></section>
+    <section class="card span5"><h2>Ping · 5 min <span class="legend"><span><i style="background:var(--ko)"></i>seuil</span></span></h2><canvas id="cPing"></canvas></section>
+
+    <section class="card span12"><h2>Fournisseur <span class="legend" id="provSum"></span></h2>
+      <div class="provs" id="provs"></div>
+      <div class="pdet" id="pdet"></div>
+    </section>
+
+    <section class="card span8"><h2>Serveurs <span id="nSrv" class="legend"></span></h2>
+      <input class="search" id="q" placeholder="Rechercher un pays, une ville, un serveur…" oninput="renderServers(true)">
+      <div class="servers" id="servers"></div>
+    </section>
+
+    <section class="card span4"><h2>Automatismes</h2>
+      <div class="row"><div><b>Bascule automatique</b><p>Modes intelligent, hasard et pays : change de serveur si le ping ou le débit est mauvais.</p></div>
+        <label class="sw"><input type="checkbox" id="auto" onchange="saveSettings()"><span></span></label></div>
+      <div class="th"><label>Ping max (ms)<input type="number" id="maxPing" min="20" max="2000" onchange="saveSettings()"></label>
+        <label>Débit min (Mbit/s)<input type="number" id="minMbps" min="0" max="10000" step="0.5" onchange="saveSettings()"></label></div>
+      <div class="row" style="margin-top:14px"><div><b>Coupe-circuit</b><p>Ce qui passe par BigVPN (proxys, conteneurs branchés) ne sort jamais par ta vraie connexion quand le tunnel tombe.</p></div></div>
+      <div class="seg" id="ks">
+        <button data-v="between" onclick="post('settings',{killswitch:'between'})">Entre serveurs</button>
+        <button data-v="always" onclick="post('settings',{killswitch:'always'})">Toujours</button>
+      </div>
+      <p class="kshelp" id="ksHelp"></p>
+    </section>
+
+    <section class="card span6"><h2>Comptes</h2>
+      <div id="accounts"></div>
+      <form class="add" onsubmit="addAccount(event)">
+        <select id="aProv" onchange="this.dataset.touched=1;renderAccHelp()"></select>
+        <input id="aUser" placeholder="identifiant" autocomplete="off" required>
+        <input id="aPass" type="password" placeholder="mot de passe" autocomplete="new-password" required>
+        <button>Ajouter</button>
+      </form>
+      <p class="hint" id="aHelp"></p>
+    </section>
+
+    <section class="card span6"><h2>Faire passer son trafic par le VPN</h2>
+      <div id="use"></div>
+    </section>
+
+    <section class="card span12"><h2>Apprentissage <span class="legend" id="stSum"></span></h2>
+      <div id="stVerdict"></div>
+      <div class="stgrid">
+        <div><h3>Débit selon le moment de la journée</h3><div id="stBlocks" class="blocks"></div></div>
+        <div><h3>Classement des serveurs</h3><div class="tbl"><table><thead><tr><th>Serveur</th><th>Note</th><th>Débit</th><th>Ping</th><th>Fiabilité</th><th>Sessions</th><th>Dernier essai</th></tr></thead><tbody id="stRows"></tbody></table></div>
+          <div class="empty" id="stUntested"></div></div>
+      </div>
+    </section>
+
+    <section class="card span12"><h2>Journal <button class="ghost sm" onclick="toggleLog()" id="bLog">Détails techniques</button></h2>
+      <div class="log" id="log"></div><pre id="raw" hidden></pre></section>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="file" multiple accept=".ovpn,.conf,.zip" hidden onchange="importFiles(this)">
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const REG=(()=>{try{return new Intl.DisplayNames(['fr'],{type:'region'})}catch(e){return null}})();
+const country=cc=>{if(!cc)return '';try{return REG?REG.of(cc):cc}catch(e){return cc}};
+const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt())):'🌐';
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const label=s=>s?(s.cc?country(s.cc)+(s.city?' · '+s.city:''):(s.city||s.id)):'—';
+const PCOL=['#7c5cff','#22d3ee','#f472b6','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa','#2dd4bf'];
+let S={}, P={providers:[],accounts:[]}, SRV=[], SRVKEY='', ST=null, busy=false, lastSrvKey='', lastAccKey='', logOpen=false;
+
+function toast(msg,err){const t=$('toast');t.textContent=msg;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',3500)}
+async function post(action,body={}){
+  try{const r=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json(); toast(j.msg||j.error,!j.ok); refresh(); refreshProviders();
+  }catch(e){toast('Erreur réseau',true)}
+}
+function saveSettings(){post('settings',{auto:$('auto').checked,max_ping:+$('maxPing').value,min_mbps:+$('minMbps').value})}
+function addAccount(e){e.preventDefault();delete $('aProv').dataset.touched;post('account_add',{provider:$('aProv').value,user:$('aUser').value,pass:$('aPass').value});$('aPass').value='';$('aUser').value=''}
+function dur(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+' h ':'')+(h||m?m+' min ':'')+x+' s'}
+const bytes=b=>b>=1e9?(b/1e9).toFixed(2)+' Go':b>=1e6?(b/1e6).toFixed(1)+' Mo':Math.round(b/1e3)+' ko';
+const fmt=v=>v==null?'—':v>=100?v.toFixed(0):v>=10?v.toFixed(1):v.toFixed(2);
+const pingColor=(p,max)=>p==null?'var(--ko)':p>max?'var(--ko)':p>max*.6?'var(--warn)':'var(--ok)';
+const prov=id=>P.providers.find(p=>p.id===id);
+function modeText(m){if(!m)return '';if(m==='smart')return '🧠 intelligent';if(m==='random')return '🎲 hasard';
+  if(m.startsWith('cc:'))return flag(m.slice(3))+' '+country(m.slice(3));const s=SRV.find(x=>x.id===m.slice(4));return '📌 '+(s?label(s):m.slice(4))}
+
+function chart(cv,series,opt={}){
+  const dpr=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.clearRect(0,0,w,h);
+  const all=series.flatMap(s=>s.data.filter(v=>v!=null));let max=Math.max(opt.min||1,...all,opt.line||0)*1.15;
+  g.strokeStyle='rgba(255,255,255,.06)';g.fillStyle='rgba(255,255,255,.35)';g.font='11px system-ui';
+  for(let i=0;i<=3;i++){const y=h-18-(h-34)*i/3;g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();g.fillText(fmt(max*i/3)+(opt.unit||''),4,y-4)}
+  const X=(i,n)=>w*(i/(Math.max(n,opt.slots||n)-1||1))+(opt.slots?w*(1-n/opt.slots):0),Y=v=>h-18-(h-34)*v/max;
+  for(const s of series){const n=s.data.length;if(!n)continue;
+    if(opt.bars){const bw=Math.max(3,w/(opt.slots||n)-3);s.data.forEach((v,i)=>{const x=X(i,n)-bw/2;
+        g.fillStyle=v==null?'rgba(248,113,113,.8)':pingColor(v,opt.line).replace('var(--ok)','#34d399').replace('var(--warn)','#fbbf24').replace('var(--ko)','#f87171');
+        const y=v==null?18:Y(v);g.globalAlpha=.85;g.fillRect(x,y,bw,h-18-y);g.globalAlpha=1});continue}
+    g.beginPath();s.data.forEach((v,i)=>{const x=X(i,n),y=Y(v||0);i?g.lineTo(x,y):g.moveTo(x,y)});
+    g.strokeStyle=s.color;g.lineWidth=2;g.lineJoin='round';g.stroke();
+    if(s.fill){g.lineTo(X(n-1,n),h-18);g.lineTo(X(0,n),h-18);g.closePath();const gr=g.createLinearGradient(0,0,0,h);
+      gr.addColorStop(0,s.fill);gr.addColorStop(1,'transparent');g.fillStyle=gr;g.fill()}}
+  if(opt.line){g.setLineDash([5,5]);g.strokeStyle='rgba(248,113,113,.7)';g.beginPath();g.moveTo(0,Y(opt.line));g.lineTo(w,Y(opt.line));g.stroke();g.setLineDash([])}
+}
+
+// ---------------------------------------------------------------- serveurs
+const MANY=80;   // au-delà, on présente les pays plutôt que chaque serveur
+function renderServers(force){
+  const key=SRVKEY+S.mode+(S.server?.id||'')+S.state+$('q').value;if(!force&&key===lastSrvKey)return;lastSrvKey=key;
+  const q=norm($('q').value.trim()), cur=S.state==='connected'&&S.server_provider===S.provider?S.server?.id:null;
+  $('nSrv').textContent=SRV.length?SRV.length+' serveurs':'';
+  if(!S.provider){$('servers').innerHTML='<div class="empty">Choisis d’abord un fournisseur.</div>';return}
+  if(!SRV.length){const p=prov(S.provider);$('servers').innerHTML=`<div class="empty">${p&&p.updating?'<span class="spin"></span> '+esc(p.updating):p&&p.kind==='import'?'Aucun serveur : importe tes fichiers de configuration (carte Fournisseur).':'Aucun serveur : mets la liste à jour (carte Fournisseur).'}</div>`;return}
+  const byCc={};SRV.forEach(s=>{(byCc[s.cc||'']??=[]).push(s)});
+  const tile=(sel,cls,f,t,sub,act,title='')=>`<div class="srv ${cls} ${sel?'sel':''}" title="${esc(title)}" onclick="post('use',{mode:'${act}'})"><span class="f">${f}</span><div>${esc(t)}<small>${esc(sub||'\u00a0')}</small></div></div>`;
+  const srvTile=s=>tile(S.mode==='srv:'+s.id,cur===s.id?'cur':'',flag(s.cc),s.cc?country(s.cc):(s.city||s.id),s.cc?s.city:(s.type==='wireguard'?'WireGuard':''),'srv:'+s.id,s.id);
+  const ccTiles=list=>list.map(cc=>tile(S.mode==='cc:'+cc,'cc',flag(cc),country(cc),byCc[cc].length+' serveur'+(byCc[cc].length>1?'s':''),'cc:'+cc,'Le meilleur serveur de ce pays (mode intelligent)')).join('');
+  let html='';
+  if(!q){
+    html+=`<div class="srv rand ${S.mode==='smart'?'sel':''}" onclick="post('use',{mode:'smart'})"><span class="f">🧠</span><div><b>Intelligent</b><small>Se connecte en priorité aux serveurs qui ont été bons, et continue d'en découvrir</small></div></div>
+      <div class="srv rand ${S.mode==='random'?'sel':''}" onclick="post('use',{mode:'random'})"><span class="f">🎲</span><div><b>Au hasard pur</b><small>Un serveur tiré au sort à chaque connexion</small></div></div>`;
+    const ccs=Object.keys(byCc).filter(Boolean).sort((a,b)=>country(a).localeCompare(country(b),'fr'));
+    if(SRV.length>MANY){html+=ccTiles(ccs)+(byCc['']?byCc[''].map(srvTile).join(''):'');
+      if(S.mode.startsWith('srv:')){const s=SRV.find(x=>'srv:'+x.id===S.mode);if(s)html=srvTile(s)+html}}
+    else html+=SRV.map(srvTile).join('');
+  }else{
+    const ccs=Object.keys(byCc).filter(cc=>cc&&norm(country(cc)+' '+cc).includes(q));
+    const hits=SRV.filter(s=>norm(s.id+' '+country(s.cc)+' '+s.cc+' '+s.city).includes(q));
+    html+=(SRV.length>MANY?ccTiles(ccs):'')+hits.slice(0,150).map(srvTile).join('')+(hits.length>150?`<div class="empty">… et ${hits.length-150} autres, précise ta recherche.</div>`:'');
+    if(!ccs.length&&!hits.length)html='<div class="empty">Aucun serveur</div>';
+  }
+  $('servers').innerHTML=html;
+}
+async function loadServers(){
+  const key=S.provider+':'+S.servers_ver;if(key===SRVKEY)return;
+  try{SRV=S.provider?await (await fetch('/api/servers?p='+encodeURIComponent(S.provider))).json():[];SRVKEY=key;renderServers(true);refreshStats()}catch(e){}
+}
+
+// ---------------------------------------------------------------- fournisseurs et comptes
+function renderProviders(){
+  const pv=P.providers, act=pv.find(p=>p.active);
+  $('provs').innerHTML=pv.map((p,i)=>{const n=P.accounts.filter(a=>a.provider===p.id).length;
+    const sub=p.updating?'mise à jour…':p.servers?`${p.servers} serveur${p.servers>1?'s':''}${p.countries?' · '+p.countries+' pays':''}`:(p.kind==='import'?'fichiers à importer':'liste à télécharger');
+    return `<div class="prov ${p.active?'sel':''}" onclick="post('provider',{id:'${p.id}'})"><span class="av" style="background:${PCOL[i%PCOL.length]}">${esc(p.name[0])}</span>
+      <div><b>${esc(p.name)}</b><small>${sub}${n?' · '+n+' compte'+(n>1?'s':''):''}</small></div></div>`}).join('');
+  $('provSum').textContent=act?act.name:'aucun choisi';
+  $('pdet').innerHTML=act?`<b>${esc(act.name)}</b> · ${esc(act.help)}${act.docs?` <a href="${esc(act.docs)}" target="_blank" rel="noopener">Doc officielle ↗</a>`:''}
+    <div class="bar">${act.kind==='download'
+      ?`<button class="ghost sm" ${act.updating?'disabled':''} onclick="post('update',{id:'${act.id}'})">${act.updating?'<span class="spin"></span> '+esc(act.updating):'↻ Mettre à jour la liste'}</button><span class="tag">${act.version?'liste du '+new Date(act.version*1000).toLocaleDateString('fr-FR'):'jamais téléchargée'}</span>`
+      :`<button class="sm" onclick="$('file').click()">📂 Importer .ovpn / .conf / .zip</button>${act.servers?`<button class="danger sm" onclick="if(confirmDel(this,'Tout supprimer'))post('clear',{id:'${act.id}'})">Tout supprimer</button>`:''}${act.wireguard?`<span class="tag">${act.wireguard} WireGuard</span>`:''}`}</div>`
+    :'Choisis ton fournisseur ci-dessus, puis ajoute ton compte dans la carte Comptes.';
+  const sel=$('aProv'), keep=(sel.dataset.touched&&sel.value)||(act&&act.id);
+  sel.innerHTML=pv.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');sel.value=keep||pv[0]?.id;
+  const ak=JSON.stringify(P.accounts);if(ak!==lastAccKey){lastAccKey=ak;
+    $('accounts').innerHTML=P.accounts.length?P.accounts.map(a=>`<div class="acc"><span>👤</span><span class="n">${esc(a.user)}</span><span class="tag">${esc(prov(a.provider)?.name||a.provider)}</span>
+      ${a.active?'<span class="badge">ACTIF</span>':`<button class="ghost sm" onclick="post('account_use',{aid:'${esc(a.id)}'})">Utiliser</button>`}
+      <button class="danger sm" onclick="if(confirmDel(this))post('account_del',{aid:'${esc(a.id)}'})">Supprimer</button></div>`).join('')
+      :'<div class="empty">Aucun compte. Ajoute tes identifiants ci-dessous.</div>'}
+  renderAccHelp();
+}
+function renderAccHelp(){const p=prov($('aProv').value);$('aHelp').textContent=p?p.help:''}
+// double clic pour supprimer (évite les boîtes de dialogue bloquantes)
+function confirmDel(b,txt='Supprimer'){if(b.dataset.armed)return true;b.dataset.armed=1;b.textContent='Confirmer ?';setTimeout(()=>{delete b.dataset.armed;b.textContent=txt},3000);return false}
+async function importFiles(inp){
+  const files=[...inp.files];inp.value='';if(!files.length)return;
+  const read=f=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok({name:f.name,data:r.result.split(',')[1]||''});r.onerror=ko;r.readAsDataURL(f)});
+  toast('Import en cours…');post('import',{id:S.provider,files:await Promise.all(files.map(read))});
+}
+async function refreshProviders(){try{P=await (await fetch('/api/providers')).json();renderProviders()}catch(e){}}
+
+// ---------------------------------------------------------------- état
+function render(){
+  const st=S.state, col={connected:'var(--ok)',connecting:'var(--warn)',off:'var(--mut)',auth_failed:'var(--ko)',setup:'var(--warn)'}[st];
+  const srv=S.server, p=prov(S.server_provider||S.provider);
+  document.documentElement.style.setProperty('--c',col);$('orb').className='orb '+st;$('orb').style.setProperty('--c',col);
+  $('state').textContent={connected:'Connecté',connecting:'Connexion en cours…',off:'Déconnecté',auth_failed:'Identifiants refusés',setup:'À configurer'}[st];
+  $('flag').textContent=st==='connected'||st==='connecting'?flag(S.info.country||srv?.cc):'⏻';
+  $('server').textContent=srv?label(srv):(p?p.name:'—');
+  const i=S.info;
+  $('where').textContent=st==='connected'&&i.ip?[i.city,i.region,i.country].filter(Boolean).join(', ')+' · '+(p?.name||''):(p?p.name+' · ':'')+'Mode '+modeText(S.mode).replace(/^\S+ /,'');
+  $('accTop').textContent=S.account||'aucun';
+  $('sub').textContent=(p?p.name+' · ':'')+'SOCKS5 :'+S.ports.socks+' · HTTP :'+S.ports.http;
+  const up=S.since?Math.floor(Date.now()/1000-S.since):0;
+  $('chips').innerHTML=st==='connected'?[['IP',i.ip],['FAI',(i.org||'').replace(/^AS\d+\s*/,'')],['Depuis',dur(up)],['Mode',modeText(S.mode)],['Tunnel',S.iface==='wg0'?'WireGuard':'OpenVPN'],['Choisi',S.pick]]
+    .filter(c=>c[1]).map(c=>`<span class="chip">${c[0]} <b>${esc(c[1])}</b></span>`).join(''):'';
+  $('bNext').textContent=S.mode.startsWith('srv:')?'↻ Reconnecter':'🔀 Changer de serveur';
+  $('bPower').textContent=st==='off'||st==='auth_failed'?'Connecter':'Déconnecter';
+  $('alert').innerHTML=S.error?`<div class="alert">${esc(S.error)}</div>`:'';
+
+  const pings=S.pings, last=pings.length?pings[pings.length-1]:null, ok=pings.slice(-6).filter(x=>x!=null).sort((a,b)=>a-b);
+  const med=ok.length?ok[Math.floor(ok.length/2)]:null, max=S.settings.max_ping;
+  $('mPing').innerHTML=st!=='connected'?'—':(last==null?'perdu':Math.round(last)+'<small>ms</small>');
+  $('mPingS').innerHTML=st==='connected'?`<span class="dot" style="--c:${pingColor(med,max)}"></span>médiane ${med==null?'—':Math.round(med)+' ms'} · perte ${S.loss}/${S.window}`:'';
+  const rx=S.rx.at(-1), tx=S.tx.at(-1);
+  const rate=v=>v<1?Math.round(v*1000)+'<small>kbit/s</small>':fmt(v)+'<small>Mbit/s</small>';
+  $('mRx').innerHTML=st==='connected'?rate(rx??0):'—';
+  $('mTx').innerHTML=st==='connected'?rate(tx??0):'—';
+  const sb=S.session_bytes;
+  $('mRxS').textContent=sb?`trafic réel · ${bytes(sb[0])} reçus cette session`:'trafic réel du tunnel';
+  $('mTxS').textContent=sb?`trafic réel · ${bytes(sb[1])} envoyés cette session`:'trafic réel du tunnel';
+  $('mSpeed').innerHTML=S.speed_running?'<span class="spin"></span>':S.speed?`<span style="color:${S.speed.mbps<S.settings.min_mbps?'var(--ko)':'inherit'}">${fmt(S.speed.mbps)}</span><small>Mbit/s</small>`:'—';
+  $('mSpeedS').textContent=S.speed?'il y a '+dur(Math.floor(Date.now()/1000-S.speed.at)).replace(/ \d+ s$/,'').replace(/^0 s$/,'quelques s'):'toutes les 20 min';
+  $('bSpeed').disabled=S.speed_running||st!=='connected';
+  chart($('cRate'),[{data:S.rx,color:'#22d3ee',fill:'rgba(34,211,238,.25)'},{data:S.tx,color:'#7c5cff',fill:'rgba(124,92,255,.18)'}],{unit:'',min:1,slots:120});
+  chart($('cPing'),[{data:pings}],{bars:true,line:max,min:50,slots:60});
+
+  if(document.activeElement.type!=='number'){$('maxPing').value=S.settings.max_ping;$('minMbps').value=S.settings.min_mbps}
+  $('auto').checked=S.settings.auto;
+  const ks=S.settings.killswitch;
+  document.querySelectorAll('#ks button').forEach(b=>b.classList.toggle('on',b.dataset.v===ks));
+  $('ksHelp').innerHTML=(ks==='between'
+    ?'Pendant un changement de serveur ou une panne, <b>rien ne sort</b>. Si tu coupes le VPN toi-même, les proxys passent en direct par ta connexion.'
+    :'<b>Jamais</b> de sortie par ta vraie connexion, même VPN coupé : les proxys n’ont alors plus Internet.')
+    +(S.blocked?` <span class="tag">${S.blocked} paquets bloqués</span>`:'');
+  $('use').innerHTML=`
+    <div class="use"><span>🧦</span><div class="n"><b>Proxy SOCKS5</b> <code>127.0.0.1:${S.ports.socks}</code><small>Navigateur, client torrent, etc. Coche « DNS via le proxy » (socks5h) pour que les noms de domaine passent aussi par le tunnel.</small></div><button class="ghost sm" onclick="copy('socks5h://127.0.0.1:${S.ports.socks}')">Copier</button></div>
+    <div class="use"><span>🌐</span><div class="n"><b>Proxy HTTP / HTTPS</b> <code>127.0.0.1:${S.ports.http}</code><small>Réglages proxy du système ou du navigateur, ou <code>export https_proxy=http://127.0.0.1:${S.ports.http}</code></small></div><button class="ghost sm" onclick="copy('http://127.0.0.1:${S.ports.http}')">Copier</button></div>
+    <div class="use"><span>🐳</span><div class="n"><b>Autres conteneurs Docker</b><small>Ajoute <code>network_mode: "container:bigvpn"</code> à un service : tout son trafic passe par le tunnel, coupe-circuit compris.</small></div><button class="ghost sm" onclick="copy('network_mode: &quot;container:bigvpn&quot;')">Copier</button></div>
+    ${S.direct?'<p class="hint">⚠️ VPN coupé exprès : les proxys sortent en direct en ce moment.</p>':''}`;
+  const ic={ok:'🟢',switch:'🔀',warn:'🟠',error:'🔴',info:'•'};
+  $('log').innerHTML=S.events.length?S.events.map(e=>`<div><time>${new Date(e.t*1000).toLocaleTimeString('fr-FR')}</time><span>${ic[e.kind]||'•'} ${esc(e.text)}</span></div>`).join(''):'<div class="empty">Rien pour l’instant.</div>';
+  renderServers();
+}
+function copy(t){navigator.clipboard?.writeText(t).then(()=>toast('Copié : '+t),()=>toast(t))}
+async function toggleLog(){logOpen=!logOpen;$('raw').hidden=!logOpen;$('bLog').textContent=logOpen?'Masquer':'Détails techniques';if(logOpen)refreshLog()}
+async function refreshLog(){if(!logOpen)return;try{const t=await (await fetch('/api/log')).text();const r=$('raw'),end=r.scrollTop+r.clientHeight>=r.scrollHeight-5;r.textContent=t||'(vide)';if(end)r.scrollTop=r.scrollHeight}catch(e){}}
+setInterval(refreshLog,3000);
+
+function ago(t){const s=Math.floor(Date.now()/1000-t);return s<3600?Math.max(1,Math.round(s/60))+' min':s<86400?Math.round(s/3600)+' h':Math.round(s/86400)+' j'}
+function renderStats(){
+  if(!ST||!ST.servers){$('stSum').textContent='';$('stVerdict').innerHTML='';$('stBlocks').innerHTML='';$('stRows').innerHTML='';$('stUntested').textContent='';return}
+  $('stSum').textContent=ST.sessions?`${ST.sessions} connexions · ${ST.tests} tests de vitesse · depuis ${ago(ST.since)}`:'';
+  const v=ST.verdict;
+  $('stVerdict').innerHTML=v?`<div class="verdict"><div style="flex:${v.server};background:#7c5cff">serveur ${v.server} %</div><div style="flex:${v.hour};background:#22d3ee;color:#04222a">heure ${v.hour} %</div><div style="flex:${v.random};background:rgba(255,255,255,.12)">hasard ${v.random} %</div></div>
+    <div class="vtxt">Ce qui explique les écarts de débit mesurés : ${v.server>=50?'<b>surtout le choix du serveur</b>, c’est donc utile de retenir les bons':v.random>=50?'<b>surtout le hasard</b> : les serveurs se valent à peu près':'un mélange'}${v.hour>=15?', et <b>l’heure compte</b> (voir ci-dessous)':''}.</div>`
+    :`<div class="vtxt">Pas encore assez de mesures pour dire si c’est le serveur, l’heure ou le hasard (il faut ~20 tests de vitesse sur 3 serveurs ; il y en a ${ST.tests}). L’apprentissage se nourrit tout seul : un test à chaque connexion puis toutes les 20 min.</div>`;
+  const mx=Math.max(1,...ST.blocks.map(b=>b.mbps));
+  $('stBlocks').innerHTML=ST.blocks.length?ST.blocks.map(b=>`<div class="b"><span>${b.label}</span><span class="bar"><i style="width:${b.mbps/mx*100}%"></i></span><span>${fmt(b.mbps)} Mbit/s</span></div>`).join(''):'<div class="empty">Aucune mesure pour l’instant.</div>';
+  const rows=Object.entries(ST.servers).sort((a,b)=>b[1].score-a[1].score).slice(0,100);
+  const nc=x=>x>=70?'#34d399':x>=40?'#fbbf24':'#f87171';
+  $('stRows').innerHTML=rows.map(([n,d],i)=>{const s=SRV.find(x=>x.id===n)||{id:n,cc:'',city:n};return `<tr><td>${flag(s.cc)} ${esc(label(s))}${i<5&&d.sessions>=2?' ⭐':''}</td>
+    <td><span class="note"><i><b style="width:${d.score}%;background:${nc(d.score)}"></b></i>${Math.round(d.score)}</span></td>
+    <td>${d.speed==null?'—':fmt(d.speed)+' Mbit/s'}</td><td>${d.ping==null?'—':d.ping+' ms'}</td><td style="color:${nc(d.reliability)}">${d.reliability} %</td>
+    <td>${d.sessions}${d.fails?' <span style="color:var(--ko)">('+d.fails+' ✗)</span>':''}</td><td>${d.last?'il y a '+ago(d.last):'—'}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Aucun serveur mesuré pour l’instant.</td></tr>';
+  $('stUntested').textContent=ST.untested?`${ST.untested} serveurs pas encore essayés : le mode intelligent les découvrira peu à peu.`:'';
+}
+async function refreshStats(){try{ST=await (await fetch('/api/stats')).json();renderStats()}catch(e){}}
+setInterval(refreshStats,30000);
+async function refresh(){if(busy)return;busy=true;try{S=await (await fetch('/api/status')).json();if(!P.providers.length)await refreshProviders();await loadServers();render()}catch(e){$('state').textContent='Interface injoignable'}busy=false}
+refreshProviders().then(refresh);setInterval(refresh,1000);setInterval(refreshProviders,5000);addEventListener('resize',render);
+</script>
+</body>
+</html>

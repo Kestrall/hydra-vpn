@@ -1,0 +1,20 @@
+services:
+  bigvpn:
+    build: .
+    image: bigvpn
+    container_name: bigvpn
+    init: true
+    restart: unless-stopped
+    cap_add: [NET_ADMIN]                 # tunnel, routes et coupe-circuit, uniquement dans le conteneur
+    devices: ["/dev/net/tun:/dev/net/tun"]
+    sysctls:
+      net.ipv6.conf.all.disable_ipv6: 1  # pas de fuite par IPv6
+    volumes:
+      - ./data:/data                     # comptes, listes de serveurs, apprentissage
+    ports:                               # 127.0.0.1 : accessible depuis ce PC uniquement
+      - "127.0.0.1:8080:8080"            # page web
+      - "127.0.0.1:1080:1080"            # proxy SOCKS5
+      - "127.0.0.1:8888:8888"            # proxy HTTP
+    environment:
+      TZ: Europe/Paris
+      # BIGVPN_PASSWORD: "change-moi"    # mot de passe de la page (conseillé si tu l'ouvres au réseau local)

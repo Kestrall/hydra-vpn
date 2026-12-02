@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fastestvpn", "name": "FastestVPN", "kind": "download",
+    "url": "http://support.fastestvpn.com/download/fastestvpn_ovpn/",
+    "match": "^udp_files/(?P<id>[a-z0-9-]+)-udp\\.ovpn$",
+    "help": "Identifiant et mot de passe de ton compte FastestVPN (les mêmes que dans l’application)."
+  },
+  {
+    "id": "nordvpn", "name": "NordVPN", "kind": "download",
+    "url": "https://downloads.nordcdn.com/configs/archives/servers/ovpn.zip",
+    "match": "^ovpn_udp/(?P<id>(?P<cc>[a-z]{2})(?:-[a-z]{2})?\\d+)\\.nordvpn\\.com\\.udp_2\\.6\\.ovpn$",
+    "help": "Pas ton email ! Nord Account → NordVPN → « Configurer NordVPN manuellement » → onglet « Service credentials ». Un AUTH_FAILED vient presque toujours de là.",
+    "docs": "https://support.nordvpn.com/hc/en-us/articles/20164827795345"
+  },
+  {
+    "id": "surfshark", "name": "Surfshark", "kind": "download",
+    "url": "https://my.surfshark.com/vpn/api/v1/server/configurations",
+    "match": "^(?P<id>(?P<cc>[a-z]{2})-(?P<city>[a-z]{3})[a-z0-9-]*)\\.prod\\.surfshark\\.com_udp\\.ovpn$",
+    "help": "Pas ton email ! Utilise les identifiants de service de la configuration manuelle (espace client Surfshark, rubrique configuration manuelle / OpenVPN)."
+  },
+  {
+    "id": "pia", "name": "Private Internet Access", "kind": "download",
+    "url": "https://www.privateinternetaccess.com/openvpn/openvpn.zip",
+    "match": "^(?P<id>[a-z_]+)\\.ovpn$",
+    "help": "Ton identifiant PIA (de la forme p1234567) et ton mot de passe."
+  },
+  {
+    "id": "ipvanish", "name": "IPVanish", "kind": "download",
+    "url": "https://configs.ipvanish.com/configs/configs.zip",
+    "match": "^ipvanish-(?P<cc>[A-Z]{2})-(?P<city>.+)-(?P<id>[a-z]{3}-[a-z]\\d+)\\.ovpn$",
+    "help": "Email (ou identifiant) et mot de passe de ton compte IPVanish."
+  },
+  {
+    "id": "protonvpn", "name": "Proton VPN", "kind": "import",
+    "help": "Identifiants : account.protonvpn.com → « Identifiants OpenVPN / IKEv2 » (différents de ton login Proton). Fichiers : page Téléchargements → configurations OpenVPN (UDP) à importer ici, un par un ou en zip. Les fichiers WireGuard .conf marchent aussi, sans compte."
+  },
+  {
+    "id": "cyberghost", "name": "CyberGhost", "kind": "import",
+    "help": "Tableau de bord CyberGhost → VPN → « Configurer un appareil » (OpenVPN, UDP) : télécharge le zip et note l’identifiant et le mot de passe générés pour cet appareil (pas ton login). Un zip = un pays : importe-en plusieurs pour avoir le choix.",
+    "docs": "https://support.cyberghostvpn.com/hc/en-us/articles/28308914620060-How-to-Set-Up-OpenVPN-on-FreshTomato-Routers"
+  },
+  {
+    "id": "mullvad", "name": "Mullvad", "kind": "import",
+    "help": "Site Mullvad → générateur de configuration WireGuard (Linux) : télécharge le zip et importe-le ici. Pas de compte à saisir, la clé est dans les fichiers."
+  },
+  {
+    "id": "custom", "name": "Autre fournisseur", "kind": "import",
+    "help": "N’importe quel VPN qui fournit des fichiers .ovpn (OpenVPN) ou .conf (WireGuard), seuls ou en zip. Ajoute un compte si tes fichiers OpenVPN demandent un identifiant et un mot de passe."
+  }
+]
