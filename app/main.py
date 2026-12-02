@@ -32,14 +32,18 @@ import learn  # noqa: E402
 import providers  # noqa: E402
 import socks  # noqa: E402
 from engine import accounts, save_accounts, save_settings, settings  # noqa: E402
+import net  # noqa: E402
 from net import Net  # noqa: E402
 
 PORT = int(os.environ.get("HYDRA_PORT", "8080"))
 SOCKS_PORT = int(os.environ.get("HYDRA_SOCKS_PORT", "1080"))
 HTTP_PROXY_PORT = int(os.environ.get("HYDRA_HTTP_PORT", "8888"))
 PASSWORD = os.environ.get("HYDRA_PASSWORD", "")
+# PC entier : page réservée à ce PC. Conteneur : Docker publie le port (127.0.0.1 dans docker-compose.yml).
+LISTEN = os.environ.get("HYDRA_LISTEN", "127.0.0.1" if net.HOST else "0.0.0.0")
 DNS = [x for x in re.split(r"[ ,]+", os.environ.get("HYDRA_DNS", "")) if x] or None
 PING_EVERY, PING_WINDOW = 5, 6            # 6 pings = 30 s d'observation
+PING_STREAK = 3                 # serveurs écartés d'affilée pour le ping avant de garder le suivant
 SPEED_EVERY = 20 * 60
 GRACE = 20                                # secondes après connexion avant de juger
 SPEED_URL = "https://speed.cloudflare.com/__down?bytes=30000000"
@@ -75,6 +79,8 @@ class Monitor:
         self.rx = deque(maxlen=120)
         self.tx = deque(maxlen=120)
         self.pings = deque(maxlen=60)
+        self.refresh_try = {}
+        self.ping_streak = (None, 0)    # (fournisseur, serveurs écartés d'affilée pour le ping)
         self.last_bytes = None
         self.first_bytes = None
         self.last_ping = 0
@@ -151,6 +157,15 @@ class Monitor:
         self.event("switch", f"{name} écarté ({why}), bascule vers un autre serveur")
         ENG.restart(code)
 
+    def auto_refresh(self, pid):
+        """Listes qui vieillissent vite (VPN Gate) ou certificat à renouveler (Riseup) : mises à jour toutes seules."""
+        days = providers.BY_ID.get(pid or "", {}).get("refresh_days")
+        if not days or time.time() - self.refresh_try.get(pid, 0) < 3600:
+            return
+        if time.time() - providers.version(pid) > days * 86400:
+            self.refresh_try[pid] = time.time()
+            start_update(pid)
+
     def check_quality(self):
         if self.speed_running or time.time() - self.up < GRACE:
             return
@@ -162,8 +177,22 @@ class Monitor:
         max_ping = settings()["max_ping"]
         if lost * 2 >= PING_WINDOW:
             self.switch("perte", f"{lost}/{PING_WINDOW} pings perdus")
-        elif statistics.median(ok) > max_ping:
-            self.switch("ping", f"ping médian {statistics.median(ok):.0f} ms > {max_ping}")
+        else:
+            med = statistics.median(ok)
+            pid, n = self.ping_streak
+            cur = ENG.cur or {}
+            if pid != cur.get("pid"):
+                pid, n = cur.get("pid"), 0
+            if med <= max_ping:
+                n = 0
+            elif n < PING_STREAK:
+                n += 1
+                self.switch("ping", f"ping médian {med:.0f} ms > {max_ping}")
+            elif n == PING_STREAK:          # tous loin (ex. VPN Gate en Asie) : on garde plutôt que tourner en rond
+                n += 1
+                self.event("warn", f"{PING_STREAK} serveurs d'affilée au-dessus de {max_ping} ms : celui-ci est gardé. "
+                                   "Monte le « ping max » si c'est normal pour ce fournisseur")
+            self.ping_streak = (pid, n)
 
     def flush_minute(self, force=False):
         m = self.minute
@@ -203,6 +232,9 @@ class Monitor:
                 break
         st = settings()
         NET.set_direct(not st["enabled"] and st["killswitch"] == "between")
+        if int(time.time()) % 5 == 0:
+            NET.ensure_dns()
+        self.auto_refresh(st["provider"])
         if self.pending_speed:
             sid, t, mbps = self.pending_speed
             self.pending_speed = None
@@ -268,7 +300,7 @@ class Monitor:
             "speed": self.speed, "speed_running": self.speed_running,
             "settings": {k: st[k] for k in ("auto", "max_ping", "min_mbps", "killswitch")},
             "direct": bool(NET.direct), "blocked": NET.blocked(), "events": events,
-            "ports": {"web": PORT, "socks": SOCKS_PORT, "http": HTTP_PROXY_PORT},
+            "ports": {"web": PORT, "socks": SOCKS_PORT, "http": HTTP_PROXY_PORT}, "host": net.HOST, "dns": NET.dns,
             "servers_ver": providers.version(st["provider"]) if st["provider"] else 0,
             "updating": self.updating,
         }
@@ -535,8 +567,12 @@ def http_proxy():
 
 def main():
     global ENG
+    if sys.argv[1:] == ["--cleanup"]:            # ExecStopPost du service : remet le réseau du PC comme avant
+        net.cleanup()
+        return
     providers.ROOT.mkdir(parents=True, exist_ok=True)
     NET.setup(DNS)
+    providers.GATE = (NET.allow_fetch, NET.close_fetch)
     ENG = engine.Engine(NET, EVENTS)
     MON.event("info", "Hydra VPN démarré")
     st = settings()
@@ -545,9 +581,10 @@ def main():
         start_update(st["provider"])
     threading.Thread(target=ENG.loop, daemon=True).start()
     threading.Thread(target=MON.loop, daemon=True).start()
-    threading.Thread(target=http_proxy, daemon=True).start()
-    threading.Thread(target=socks.serve, args=("0.0.0.0", SOCKS_PORT), daemon=True).start()
-    ThreadingHTTPServer(("0.0.0.0", PORT), H).serve_forever()
+    if not net.HOST:                         # sur le PC tout passe déjà par le tunnel : pas besoin de proxys
+        threading.Thread(target=http_proxy, daemon=True).start()
+        threading.Thread(target=socks.serve, args=("0.0.0.0", SOCKS_PORT), daemon=True).start()
+    ThreadingHTTPServer((LISTEN, PORT), H).serve_forever()
 
 
 if __name__ == "__main__":

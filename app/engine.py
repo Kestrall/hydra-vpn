@@ -19,10 +19,10 @@ from pathlib import Path
 
 import learn
 import providers
-from net import sh
+from net import RUN, sh
 
 DATA = providers.DATA
-RUN = Path("/run/hydra-vpn")
+
 SETTINGS = DATA / "settings.json"
 ACCOUNTS = DATA / "accounts.json"
 DEFAULTS = {"provider": None, "account": None, "mode": "smart", "enabled": False,
@@ -392,6 +392,7 @@ class Engine:
         self.iface = iface
         self.ever_up = True
         self.auth_error = ""
+        self.net.tunnel_up(iface)
         self.db.execute("UPDATE sessions SET up=? WHERE id=?", (self.up, self.sid))
         self.db.commit()
 
@@ -415,7 +416,7 @@ class Engine:
                "--pull-filter", "ignore", "ifconfig-ipv6", "--pull-filter", "ignore", "dhcp-option",
                "--data-ciphers", DATA_CIPHERS + (f":{cipher}" if cipher and cipher.upper() not in DATA_CIPHERS else ""),
                "--data-ciphers-fallback", cipher or "AES-256-CBC", "--allow-compression", "asym",
-               "--connect-retry-max", "2", "--hand-window", "25", "--ping", "10", "--ping-exit", "60", "--auth-retry", "none", "--verb", "3"]
+               "--connect-retry-max", "2", "--server-poll-timeout", "10", "--hand-window", "25", "--ping", "10", "--ping-exit", "60", "--auth-retry", "none", "--verb", "3"]
         if acc:
             auth = RUN / "auth"
             fd = os.open(auth, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)

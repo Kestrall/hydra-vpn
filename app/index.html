@@ -357,7 +357,7 @@ function render(){
   const i=S.info;
   $('where').textContent=st==='connected'&&i.ip?[i.city,i.region,i.country].filter(Boolean).join(', ')+' · '+(p?.name||''):(p?p.name+' · ':'')+'Mode '+modeText(S.mode).replace(/^\S+ /,'');
   $('accTop').textContent=S.account||'aucun';
-  $('sub').textContent=(p?p.name+' · ':'')+'SOCKS5 :'+S.ports.socks+' · HTTP :'+S.ports.http;
+  $('sub').textContent=(p?p.name+' · ':'')+(S.ports.host?'tout le PC passe par le VPN':'SOCKS5 :'+S.ports.socks+' · HTTP :'+S.ports.http);
   const up=S.since?Math.floor(Date.now()/1000-S.since):0;
   $('chips').innerHTML=st==='connected'?[['IP',i.ip],['FAI',(i.org||'').replace(/^AS\d+\s*/,'')],['Depuis',dur(up)],['Mode',modeText(S.mode)],['Tunnel',S.iface==='wg0'?'WireGuard':'OpenVPN'],['Choisi',S.pick]]
     .filter(c=>c[1]).map(c=>`<span class="chip">${c[0]} <b>${esc(c[1])}</b></span>`).join(''):'';
@@ -387,10 +387,13 @@ function render(){
   const ks=S.settings.killswitch;
   document.querySelectorAll('#ks button').forEach(b=>b.classList.toggle('on',b.dataset.v===ks));
   $('ksHelp').innerHTML=(ks==='between'
-    ?'Pendant un changement de serveur ou une panne, <b>rien ne sort</b>. Si tu coupes le VPN toi-même, les proxys passent en direct par ta connexion.'
-    :'<b>Jamais</b> de sortie par ta vraie connexion, même VPN coupé : les proxys n’ont alors plus Internet.')
+    ?'Pendant un changement de serveur ou une panne, <b>rien ne sort</b>. Si tu coupes le VPN toi-même, '+(S.ports.host?'le PC repasse':'les proxys passent')+' en direct par ta connexion.'
+    :'<b>Jamais</b> de sortie par ta vraie connexion, même VPN coupé : '+(S.ports.host?'le PC n’a alors plus Internet (le réseau local reste joignable).':'les proxys n’ont alors plus Internet.'))
     +(S.blocked?` <span class="tag">${S.blocked} paquets bloqués</span>`:'');
-  $('use').innerHTML=`
+  if(S.ports.host){$('use').innerHTML=`
+    <div class="use"><span>💻</span><div class="n"><b>Tout ce PC</b> Navigateur, applis, jeux, terminal : tout passe par le tunnel, sans réglage. Le réseau local (box, NAS, imprimante) reste joignable en direct.</div></div>
+    <div class="use"><span>🧭</span><div class="n"><b>DNS</b> <code>${esc((S.dns||[]).join(' · '))}</code> à travers le tunnel, jamais celui de ta box.</div></div>`;}
+  else $('use').innerHTML=`
     <div class="use"><span>🧦</span><div class="n"><b>Proxy SOCKS5</b> <code>127.0.0.1:${S.ports.socks}</code><small>Navigateur, client torrent, etc. Coche « DNS via le proxy » (socks5h) pour que les noms de domaine passent aussi par le tunnel.</small></div><button class="ghost sm" onclick="copy('socks5h://127.0.0.1:${S.ports.socks}')">Copier</button></div>
     <div class="use"><span>🌐</span><div class="n"><b>Proxy HTTP / HTTPS</b> <code>127.0.0.1:${S.ports.http}</code><small>Réglages proxy du système ou du navigateur, ou <code>export https_proxy=http://127.0.0.1:${S.ports.http}</code></small></div><button class="ghost sm" onclick="copy('http://127.0.0.1:${S.ports.http}')">Copier</button></div>
     <div class="use"><span>🐳</span><div class="n"><b>Autres conteneurs Docker</b><small>Ajoute <code>network_mode: "container:hydra-vpn"</code> à un service : tout son trafic passe par le tunnel, coupe-circuit compris.</small></div><button class="ghost sm" onclick="copy('network_mode: &quot;container:hydra-vpn&quot;')">Copier</button></div>

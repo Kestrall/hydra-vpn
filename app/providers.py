@@ -9,8 +9,11 @@ import json
 import os
 import re
 import shutil
+import socket
+import ssl
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -152,15 +155,65 @@ def _safe_members(z):
         yield info
 
 
+# Ouvre le coupe-circuit pour un nom d'hôte le temps d'un téléchargement : (allow(host) → jeton, close(jeton)).
+# Branché par main.py sur le réseau ; None hors service (tests).
+GATE = None
+
+
+_PINNED = {}                                     # hôte → IP déjà résolues par le réseau (DNS système bloqué)
+_getaddrinfo = socket.getaddrinfo
+
+
+def _pinned_getaddrinfo(host, port, *a, **kw):
+    ips = _PINNED.get(host)
+    if ips:
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, port)) for ip in ips]
+    return _getaddrinfo(host, port, *a, **kw)
+
+
+socket.getaddrinfo = _pinned_getaddrinfo
+
+
+def _open_gate(host):
+    ips = GATE[0](host) if GATE and host else []
+    if ips:
+        _PINNED[host] = ips
+    return host, ips
+
+
+def _close_gate(tok):
+    host, ips = tok
+    _PINNED.pop(host, None)
+    GATE[1](ips)
+
+
+class _Redirect(urllib.request.HTTPRedirectHandler):
+    def __init__(self, opened):
+        self.opened = opened
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if GATE:                                     # la redirection (GitHub → codeload…) mène à un autre hôte
+            self.opened.append(_open_gate(urllib.parse.urlsplit(newurl).hostname))
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def _fetch(url, limit=MAX_DOWNLOAD):
-    req = urllib.request.Request(url, headers={"User-Agent": "hydra-vpn"})
-    buf = io.BytesIO()
-    with urllib.request.urlopen(req, timeout=60) as r:
-        while chunk := r.read(1 << 20):
-            buf.write(chunk)
-            if buf.tell() > limit:
-                raise ValueError("téléchargement trop gros")
-    return buf.getvalue()
+    opened = []
+    if GATE:
+        opened.append(_open_gate(urllib.parse.urlsplit(url).hostname))
+    try:
+        opener = urllib.request.build_opener(_Redirect(opened))
+        req = urllib.request.Request(url, headers={"User-Agent": "hydra-vpn"})
+        buf = io.BytesIO()
+        with opener.open(req, timeout=60) as r:
+            while chunk := r.read(1 << 20):
+                buf.write(chunk)
+                if buf.tell() > limit:
+                    raise ValueError("téléchargement trop gros")
+        return buf.getvalue()
+    finally:
+        for tok in opened:
+            _close_gate(tok)
 
 
 def _from_zip(p, new):
@@ -236,6 +289,48 @@ def _from_vpngate(p, new):
     return items
 
 
+def _from_riseup(p, new):
+    """Riseup VPN (association Riseup, LEAP) : gratuit, sans compte. Liste des passerelles + certificat client anonyme
+    (valable environ un mois : la liste est renouvelée avant, voir « refresh_days »)."""
+    import hashlib
+    ca = _fetch(p["ca"], 64 * 2**10).decode()
+    der = ssl.PEM_cert_to_DER_cert(ca)
+    if hashlib.sha256(der).hexdigest() != p["ca_sha256"]:
+        raise ValueError("certificat de Riseup inattendu : mise à jour refusée")
+    eip = json.loads(_fetch(p["url"], 2**20))
+    cert = _fetch(p["cert"], 64 * 2**10).decode()
+    key = re.search(r"-----BEGIN (?:RSA )?PRIVATE KEY-----.+?-----END (?:RSA )?PRIVATE KEY-----", cert, re.S)
+    crt = re.search(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----", cert, re.S)
+    if not (key and crt):
+        raise ValueError("certificat client Riseup illisible")
+    o = eip.get("openvpn_configuration", {})
+    locs = eip.get("locations", {})
+    items = []
+    for g in eip.get("gateways", []):
+        ovpn = next((t for t in g.get("capabilities", {}).get("transport", []) if t.get("type") == "openvpn"), None)
+        ip = g.get("ip_address", "")
+        if not ovpn or not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", ip):
+            continue
+        sid = _slug(g.get("host", ip).split(".")[0])
+        remotes = [f"remote {ip} {port} {proto}\n" for proto, port in (("udp", "1194"), ("tcp", "80"))
+                   if proto in ovpn.get("protocols", []) and port in ovpn.get("ports", [])]
+        if not remotes:
+            continue
+        cfg = ("client\ndev tun\nnobind\npersist-key\ntls-client\nremote-cert-tls server\n" + "".join(remotes)
+               + "".join(f"{k} {o[k]}\n" for k in ("cipher", "auth", "tls-cipher", "tls-version-min") if o.get(k))
+               + f"<ca>\n{ca.strip()}\n</ca>\n<cert>\n{crt.group(0)}\n</cert>\n<key>\n{key.group(0)}\n</key>\n")
+        f = new / f"{sid}.ovpn"
+        f.write_text(cfg)
+        f.chmod(0o600)
+        loc = locs.get(g.get("location", ""), {})
+        items.append({"id": sid, "cc": loc.get("country_code", "").upper(), "city": loc.get("name", g.get("location", "")),
+                      "file": f"files/{sid}.ovpn", "type": "openvpn"})
+    return items
+
+
+FORMATS = {"vpngate": _from_vpngate, "riseup": _from_riseup}
+
+
 def update(pid):
     """Télécharge la liste officielle et remplace l'ancienne. Renvoie le nombre de serveurs."""
     p = BY_ID[pid]
@@ -245,7 +340,7 @@ def update(pid):
     d.mkdir(parents=True, exist_ok=True)
     new = Path(tempfile.mkdtemp(dir=d, prefix="files."))
     try:
-        items = (_from_vpngate if p.get("format") == "vpngate" else _from_zip)(p, new)
+        items = FORMATS.get(p.get("format"), _from_zip)(p, new)
         if len(items) < p.get("min", 5):
             raise ValueError(f"liste suspecte ({len(items)} serveurs) : le format du fournisseur a peut-être changé")
     except Exception:
