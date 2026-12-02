@@ -8,7 +8,6 @@
 Un seul tableau de bord pour **n'importe quel VPN** : NordVPN, Surfshark, Proton, Mullvad, CyberGhost, PIA, IPVanish, FastestVPN…
 Il apprend quels serveurs sont les meilleurs, change seul de serveur quand ça rame, et ne laisse **jamais** rien fuiter.
 
-[![Image Docker](https://github.com/Kestrall/hydra-vpn/actions/workflows/docker.yml/badge.svg)](https://github.com/Kestrall/hydra-vpn/actions/workflows/docker.yml)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-22d3ee)](LICENSE)
 [![Docker](https://img.shields.io/badge/docker-compose%20up-2496ED?logo=docker&logoColor=white)](#-installation)
 [![Python](https://img.shields.io/badge/python-3.12%20·%200%20dépendance-3776AB?logo=python&logoColor=white)](app)
@@ -50,19 +49,6 @@ docker compose up -d
 ```
 
 Ouvre **http://localhost:8080**, choisis ton fournisseur, ajoute ton compte : c'est connecté.
-
-<details>
-<summary>Sans cloner : une seule commande <code>docker run</code></summary>
-
-```sh
-docker run -d --name hydra-vpn --restart unless-stopped \
-  --cap-add NET_ADMIN --device /dev/net/tun \
-  --sysctl net.ipv6.conf.all.disable_ipv6=1 \
-  -p 127.0.0.1:8080:8080 -p 127.0.0.1:1080:1080 -p 127.0.0.1:8888:8888 \
-  -v hydra-vpn-data:/data \
-  ghcr.io/kestrall/hydra-vpn:latest
-```
-</details>
 
 ## 🌍 Fournisseurs
 
