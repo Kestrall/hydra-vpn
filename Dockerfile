@@ -1,5 +1,5 @@
 FROM alpine:3.22
-RUN apk add --no-cache python3 openvpn wireguard-tools-wg nftables iproute2 curl tinyproxy ca-certificates tzdata
+RUN apk add --no-cache python3 openvpn wireguard-tools-wg nftables iproute2 curl tinyproxy ca-certificates tzdata iso-codes
 COPY app /app
 ENV HYDRA_DATA=/data PYTHONDONTWRITEBYTECODE=1
 VOLUME /data

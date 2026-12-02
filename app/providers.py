@@ -26,26 +26,42 @@ MAX_EXTRACT = 120 * 2**20
 MAX_FILE = 256 * 2**10             # une config ou un certificat
 EXTRA = re.compile(r"\.(crt|pem|key|txt)$", re.I)
 
-ISO = set("""ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by
-bz ca cc cd cf cg ch ci ck cl cm cn co cr cu cv cw cx cy cz de dj dk dm do dz ec ee eg eh er es et fi fj fk fm fo fr ga gb
-gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu id ie il im in io iq ir is it je jm jo jp ke kg kh ki
-km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk ml mm mn mo mp mq mr ms mt mu mv mw mx my mz
-na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si
-sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th tj tk tl tm tn to tr tt tv tw tz ua ug um us uy uz va vc ve vg vi vn
-vu wf ws ye yt za zm zw""".split())
+ISO_FILE = Path("/usr/share/iso-codes/json/iso_3166-1.json")     # paquet iso-codes
 ALIAS = {"uk": "gb"}
-# noms anglais (sans espaces) utilisés dans les fichiers FastestVPN et PIA
-NAMES = {n.replace(" ", ""): cc for n, cc in (l.rsplit(" ", 1) for l in """albania al|algeria dz|andorra ad|argentina ar
-|armenia am|australia au|austria at|bahamas bs|bangladesh bd|belgium be|bolivia bo|bosnia and herzegovina ba|brazil br
-|bulgaria bg|cambodia kh|canada ca|chile cl|china cn|colombia co|costa rica cr|croatia hr|cyprus cy|czech republic cz
-|czechia cz|denmark dk|ecuador ec|egypt eg|estonia ee|finland fi|france fr|georgia ge|germany de|greece gr|greenland gl
-|guatemala gt|hong kong hk|hungary hu|iceland is|india in|indonesia id|ireland ie|isle of man im|israel il|italy it
-|japan jp|kazakhstan kz|latvia lv|liechtenstein li|lithuania lt|luxembourg lu|macao mo|malaysia my|malta mt|mexico mx
-|moldova md|monaco mc|mongolia mn|montenegro me|morocco ma|nepal np|netherlands nl|new zealand nz|nigeria ng
-|north macedonia mk|norway no|panama pa|peru pe|philippines ph|poland pl|portugal pt|qatar qa|romania ro|russia ru
-|saudi arabia sa|serbia rs|singapore sg|slovakia sk|slovenia si|south africa za|south korea kr|spain es|sri lanka lk
-|sweden se|switzerland ch|taiwan tw|thailand th|turkey tr|ukraine ua|united arab emirates ae|united kingdom gb|uk gb
-|united states us|usa us|uruguay uy|venezuela ve|vietnam vn""".replace("\n", "").split("|"))}
+
+
+def _key(name):
+    """'Hong Kong, SAR China' → 'hongkong' : minuscules, sans accents ni ponctuation, avant la virgule."""
+    return re.sub(r"[^a-z]", "", name.split(",")[0].lower())
+
+
+def _names():
+    names = {}
+    try:
+        for c in json.loads(ISO_FILE.read_text())["3166-1"]:
+            for k in ("name", "common_name", "official_name"):
+                if c.get(k):
+                    names.setdefault(_key(c[k]), c["alpha_2"].lower())
+    except (OSError, ValueError, KeyError):
+        pass
+    # formes courtes vues dans les fichiers des fournisseurs
+    names.update({"usa": "us", "unitedstates": "us", "uk": "gb", "england": "gb", "unitedkingdom": "gb", "uae": "ae",
+                  "czech": "cz", "czechrepublic": "cz", "russia": "ru", "southkorea": "kr", "northkorea": "kp",
+                  "vietnam": "vn", "macau": "mo", "macao": "mo", "hongkong": "hk", "taiwan": "tw", "moldova": "md",
+                  "turkey": "tr", "iran": "ir", "syria": "sy", "laos": "la", "bolivia": "bo", "venezuela": "ve",
+                  "tanzania": "tz", "kosovo": "xk", "netherlands": "nl", "holland": "nl"})
+    return names
+
+
+NAMES = _names()
+ISO = set(NAMES.values()) | {"xk"}
+
+
+def country_code(name):
+    """Nom de pays anglais → code ISO majuscule ('' si inconnu)."""
+    return NAMES.get(_key(name or ""), "").upper()
+
+
 GENERIC = {"openvpn", "client", "config", "vpn", "wg0", "wireguard", "profile"}
 
 
@@ -136,29 +152,28 @@ def _safe_members(z):
         yield info
 
 
-def update(pid):
-    """Télécharge la liste officielle (zip de configs) et remplace l'ancienne. Renvoie le nombre de serveurs."""
-    p = BY_ID[pid]
-    if p["kind"] != "download":
-        raise ValueError("ce fournisseur s'importe à la main")
-    req = urllib.request.Request(p["url"], headers={"User-Agent": "hydra-vpn"})
+def _fetch(url, limit=MAX_DOWNLOAD):
+    req = urllib.request.Request(url, headers={"User-Agent": "hydra-vpn"})
     buf = io.BytesIO()
     with urllib.request.urlopen(req, timeout=60) as r:
         while chunk := r.read(1 << 20):
             buf.write(chunk)
-            if buf.tell() > MAX_DOWNLOAD:
+            if buf.tell() > limit:
                 raise ValueError("téléchargement trop gros")
+    return buf.getvalue()
+
+
+def _from_zip(p, new):
+    """Configs d'un zip officiel : celles qui correspondent à `match`, plus les certificats (à n'importe quelle profondeur,
+    référencés par leur seul nom depuis les configs)."""
     rx = re.compile(p["match"])
-    d = path(pid)
-    d.mkdir(parents=True, exist_ok=True)
-    new = Path(tempfile.mkdtemp(dir=d, prefix="files."))
     items, seen = [], set()
-    with zipfile.ZipFile(buf) as z:
+    with zipfile.ZipFile(io.BytesIO(_fetch(p["url"]))) as z:
         for info in _safe_members(z):
             base = Path(info.filename).name
             m = rx.match(info.filename)
             if m:
-                sid = m.group("id").lower()
+                sid = _slug(m.group("id"))
                 if sid in seen:
                     continue
                 seen.add(sid)
@@ -166,16 +181,76 @@ def update(pid):
                 cc, city = locate(sid)
                 if g.get("cc"):
                     cc = ALIAS.get(g["cc"].lower(), g["cc"].lower()).upper()
-                    city = g["city"].replace("-", " ").strip() if g.get("city") else city
-                    if g.get("city") and len(city) <= 3:
-                        city = city.upper()
+                    if g.get("city"):
+                        city = " ".join(g["city"].replace("-", " ").replace("_", " ").split())
+                        city = city.upper() if len(city) <= 3 else city
                 (new / f"{sid}.ovpn").write_bytes(z.read(info))
                 items.append({"id": sid, "cc": cc, "city": city, "file": f"files/{sid}.ovpn", "type": "openvpn"})
-            elif EXTRA.search(base) and "/" not in info.filename.strip("/"):
+            elif EXTRA.search(base) and not (new / base).exists():
                 (new / base).write_bytes(z.read(info))
-    if len(items) < 5:
+    meta = p.get("meta")
+    if meta:                                     # pays et ville donnés à part par le fournisseur (JSON)
+        try:
+            rows = json.loads(_fetch(meta["url"], 20 * 2**20))
+            for k in meta.get("list", "").split("."):
+                rows = rows[k] if k else rows
+            info = {str(r[meta["key"]]).split(".")[0].lower(): r for r in rows}
+            for it in items:
+                r = info.get(it["id"])
+                if r:
+                    it["cc"] = country_code(r.get(meta["country"], "")) or it["cc"]
+                    it["city"] = r.get(meta["city"]) or it["city"]
+            # serveurs trop récents pour le JSON : même préfixe de ville (ams-087 → ams-…) que les autres
+            by_prefix = {it["id"].split("-")[0]: it for it in items if it["cc"]}
+            for it in items:
+                ref = by_prefix.get(it["id"].split("-")[0])
+                if not it["cc"] and ref:
+                    it["cc"], it["city"] = ref["cc"], ref["city"]
+        except Exception:
+            pass                                 # les serveurs restent utilisables, sans drapeau
+    return items
+
+
+def _from_vpngate(p, new):
+    """VPN Gate (université de Tsukuba) : CSV public, une config OpenVPN en base64 par serveur bénévole."""
+    import base64
+    import csv
+    text = _fetch(p["url"], 20 * 2**20).decode("utf-8", "replace")
+    lines = [l for l in text.splitlines() if l and not l.startswith("*")]
+    items = []
+    for row in csv.DictReader(io.StringIO("\n".join(lines).lstrip("#"))):
+        try:
+            cfg = base64.b64decode(row["OpenVPN_ConfigData_Base64"], validate=True)
+        except Exception:
+            continue
+        if not cfg or len(cfg) > MAX_FILE or kind_of(cfg.decode("utf-8", "replace")) != "openvpn":
+            continue
+        sid = _slug(row.get("HostName", ""))
+        if not sid or any(i["id"] == sid for i in items):
+            continue
+        (new / f"{sid}.ovpn").write_bytes(cfg)
+        speed = row.get("Speed", "")
+        city = f"≈ {int(speed) / 1e6:.0f} Mbit/s" if speed.isdigit() else sid
+        items.append({"id": sid, "cc": (row.get("CountryShort") or "").upper()[:2], "city": city,
+                      "file": f"files/{sid}.ovpn", "type": "openvpn"})
+    return items
+
+
+def update(pid):
+    """Télécharge la liste officielle et remplace l'ancienne. Renvoie le nombre de serveurs."""
+    p = BY_ID[pid]
+    if p["kind"] != "download":
+        raise ValueError("ce fournisseur s'importe à la main")
+    d = path(pid)
+    d.mkdir(parents=True, exist_ok=True)
+    new = Path(tempfile.mkdtemp(dir=d, prefix="files."))
+    try:
+        items = (_from_vpngate if p.get("format") == "vpngate" else _from_zip)(p, new)
+        if len(items) < p.get("min", 5):
+            raise ValueError(f"liste suspecte ({len(items)} serveurs) : le format du fournisseur a peut-être changé")
+    except Exception:
         shutil.rmtree(new, ignore_errors=True)
-        raise ValueError(f"liste suspecte ({len(items)} serveurs) : le format du fournisseur a peut-être changé")
+        raise
     old = d / "files"
     trash = d / f"old.{int(time.time())}"
     if old.exists():

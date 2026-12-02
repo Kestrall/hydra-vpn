@@ -5,7 +5,7 @@
 # Hydra VPN
 
 **Une tête tombe, une autre se connecte.**<br>
-Un seul tableau de bord pour **n'importe quel VPN** : NordVPN, Surfshark, Proton, Mullvad, CyberGhost, PIA, IPVanish, FastestVPN…
+Un seul tableau de bord pour **n'importe quel VPN** : NordVPN, Surfshark, ExpressVPN, Proton, Mullvad, CyberGhost, PIA, IPVanish… **24 fournisseurs**, et même un mode **gratuit sans compte**.
 Il apprend quels serveurs sont les meilleurs, change seul de serveur quand ça rame, et ne laisse **jamais** rien fuiter.
 
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-22d3ee)](LICENSE)
@@ -13,7 +13,7 @@ Il apprend quels serveurs sont les meilleurs, change seul de serveur quand ça r
 [![Python](https://img.shields.io/badge/python-3.12%20·%200%20dépendance-3776AB?logo=python&logoColor=white)](app)
 [![OpenVPN](https://img.shields.io/badge/OpenVPN-2.6-EA7E20?logo=openvpn&logoColor=white)](#-fournisseurs)
 [![WireGuard](https://img.shields.io/badge/WireGuard-oui-88171A?logo=wireguard&logoColor=white)](#-fournisseurs)
-[![Fournisseurs](https://img.shields.io/badge/fournisseurs-9%20+%20le%20tien-7c5cff)](#-fournisseurs)
+[![Fournisseurs](https://img.shields.io/badge/fournisseurs-24%20+%20le%20tien-7c5cff)](#-fournisseurs)
 [![Plateformes](https://img.shields.io/badge/Linux%20·%20macOS%20·%20Windows-444?logo=linux&logoColor=white)](#-installation)
 [![Étoiles](https://img.shields.io/github/stars/Kestrall/hydra-vpn?style=social)](https://github.com/Kestrall/hydra-vpn/stargazers)
 
@@ -29,7 +29,8 @@ Il apprend quels serveurs sont les meilleurs, change seul de serveur quand ça r
 
 | | |
 |---|---|
-| 🐉 **Multi-fournisseur** | Tous tes abonnements VPN au même endroit. On change de fournisseur d'un clic. |
+| 🐉 **Multi-fournisseur** | 24 fournisseurs, 11 700+ serveurs téléchargés tout seuls. On change de fournisseur d'un clic. |
+| 🆓 **Gratuit pour essayer** | VPN Gate intégré : un vrai VPN sans compte, pour tester Hydra en 30 secondes. |
 | 👥 **Multi-compte** | Un compte refusé ? Hydra passe au suivant, puis à un autre fournisseur. |
 | 🧠 **Mode intelligent** | Chaque connexion est notée (fiabilité, débit, ping). Les meilleurs serveurs reviennent en priorité, et Hydra continue d'en découvrir de nouveaux. |
 | 🔀 **Bascule automatique** | Ping trop haut, pertes, débit en chute : le serveur est écarté et un autre prend le relais. |
@@ -48,24 +49,45 @@ cd hydra-vpn
 docker compose up -d
 ```
 
-Ouvre **http://localhost:8080**, choisis ton fournisseur, ajoute ton compte : c'est connecté.
+Ouvre **http://localhost:8080**, choisis ton fournisseur, ajoute ton compte : c'est connecté.<br>
+Pas encore d'abonnement ? Choisis **VPN Gate (gratuit)** puis clique sur **Connecter**.
 
 ## 🌍 Fournisseurs
 
-| Fournisseur | Serveurs | Identifiants à saisir |
-|---|---|---|
-| **NordVPN** | ⬇️ auto (7 000+, rangés par pays) | les *service credentials* (configuration manuelle), **pas** ton email |
-| **Surfshark** | ⬇️ auto | les identifiants de service de la configuration manuelle |
-| **Private Internet Access** | ⬇️ auto | identifiant p1234567 et mot de passe |
-| **IPVanish** | ⬇️ auto | ceux de ton compte |
-| **FastestVPN** | ⬇️ auto | ceux de ton compte |
-| **Proton VPN** | 📂 import .ovpn / .conf | identifiants OpenVPN / IKEv2 ; aucun en WireGuard |
-| **CyberGhost** | 📂 import du zip « Configurer un appareil » | ceux générés pour l'appareil |
-| **Mullvad** | 📂 import du zip WireGuard | aucun |
-| **N'importe quel autre** | 📂 import .ovpn / .conf / .zip | si les fichiers le demandent |
+**24 fournisseurs** prêts à l'emploi, plus tous les autres par import de fichiers.
 
-⬇️ auto = Hydra télécharge la liste officielle du fournisseur. Les cinq ont été validés jusqu'à l'authentification.<br>
-La page explique pour chaque fournisseur où trouver les identifiants.
+### ⬇️ Liste des serveurs téléchargée automatiquement
+
+Chacun a été validé jusqu'à l'authentification (config, chiffrement, certificat du serveur).
+
+| Fournisseur | Serveurs | Identifiants à saisir |
+|---|---:|---|
+| **NordVPN** | 7 287 · 156 pays | les *service credentials* (configuration manuelle), **pas** ton email |
+| **IPVanish** | 3 599 · 112 pays | ceux de ton compte |
+| **Private Internet Access** | 166 · 91 pays | identifiant p1234567 et mot de passe |
+| **PrivadoVPN** | 164 · 48 pays | ceux de ton compte (offre gratuite comprise) |
+| **Surfshark** | 142 · 100 pays | les identifiants de service de la configuration manuelle |
+| **PrivateVPN** | 99 · 61 pays | ceux de ton compte |
+| **VyprVPN** | 73 · 64 pays | ceux de ton compte |
+| **FastestVPN** | 52 · 36 pays | ceux de ton compte |
+| **TorGuard** | 52 · 42 pays | identifiants VPN de l'espace client |
+| **Cryptostorm** | 37 · 23 pays | ton token (mot de passe libre) |
+| **VPN Gate** 🆓 | ~100 serveurs bénévoles | **aucun** : gratuit, sans compte |
+
+> 🆓 **VPN Gate** est un réseau de serveurs bénévoles recensés par l'université de Tsukuba. Il est idéal pour essayer
+> Hydra en 1 clic, mais chaque serveur est tenu par un inconnu : ne l'utilise pas pour des données sensibles.
+
+### 📂 Import de tes fichiers (.ovpn, .conf WireGuard ou .zip)
+
+La page explique, pour chacun, où récupérer les fichiers et les identifiants.
+
+| | | |
+|---|---|---|
+| **Proton VPN** (offre gratuite comprise) | **ExpressVPN** | **CyberGhost** |
+| **Mullvad** (WireGuard) | **Windscribe** | **AirVPN** |
+| **IVPN** | **PureVPN** | **HMA (HideMyAss)** |
+| **hide.me** | **Perfect Privacy** | **VPN Unlimited** |
+| **OVPN** | **N'importe quel autre** | |
 
 **Ajouter un fournisseur** : si le fournisseur publie un zip de configs OpenVPN, il suffit d'ajouter une entrée
 dans [`app/providers.json`](app/providers.json) (adresse du zip et expression régulière des fichiers).
@@ -133,8 +155,8 @@ Non. Ils restent dans <code>./data</code> et ne sont envoyés qu'au serveur VPN 
 
 ## 🇬🇧 In English
 
-Hydra VPN is a self-hosted web dashboard that drives **any VPN provider** (NordVPN, Surfshark, Proton, Mullvad, CyberGhost,
-PIA, IPVanish, FastestVPN, or your own `.ovpn` / WireGuard files) from a single Docker container. It handles several accounts across providers,
+Hydra VPN is a self-hosted web dashboard that drives **any VPN provider**: 24 built in (NordVPN, Surfshark, ExpressVPN, Proton, Mullvad, CyberGhost,
+PIA, IPVanish, TorGuard, VyprVPN, PrivadoVPN…), a free no-account mode (VPN Gate), or your own `.ovpn` / WireGuard files, from a single Docker container. It handles several accounts across providers,
 learns which servers perform best, fails over automatically, and enforces a strict nftables kill switch. Run
 `docker compose up -d`, open `http://localhost:8080`, then route apps through the built-in SOCKS5 (`:1080`) or HTTP (`:8888`) proxy,
 or use `network_mode: "container:hydra-vpn"`. The UI is in French for now; translations are welcome.

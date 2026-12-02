@@ -143,6 +143,7 @@ select option{background:#10131c}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:rgba(255,255,255,.07);padding:2px 7px;border-radius:7px;color:#c4b5fd}
 pre{max-height:320px;overflow:auto;font-size:11.5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-all;color:#b7c0d3}
 .srv.cc .f{font-size:24px}
+.pgrp{grid-column:1/-1;font-size:12px;font-weight:600;color:var(--mut);margin:8px 0 0}.pgrp:first-child{margin-top:0}
 .logo{color:#fff}
 </style>
 </head>
@@ -314,10 +315,12 @@ async function loadServers(){
 // ---------------------------------------------------------------- fournisseurs et comptes
 function renderProviders(){
   const pv=P.providers, act=pv.find(p=>p.active);
-  $('provs').innerHTML=pv.map((p,i)=>{const n=P.accounts.filter(a=>a.provider===p.id).length;
+  const tile=(p,i)=>{const n=P.accounts.filter(a=>a.provider===p.id).length;
     const sub=p.updating?'mise à jour…':p.servers?`${p.servers} serveur${p.servers>1?'s':''}${p.countries?' · '+p.countries+' pays':''}`:(p.kind==='import'?'fichiers à importer':'liste à télécharger');
     return `<div class="prov ${p.active?'sel':''}" onclick="post('provider',{id:'${p.id}'})"><span class="av" style="background:${PCOL[i%PCOL.length]}">${esc(p.name[0])}</span>
-      <div><b>${esc(p.name)}</b><small>${sub}${n?' · '+n+' compte'+(n>1?'s':''):''}</small></div></div>`}).join('');
+      <div><b>${esc(p.name)}</b><small>${sub}${n?' · '+n+' compte'+(n>1?'s':''):''}</small></div></div>`};
+  const grp=(t,k)=>`<div class="pgrp">${t}</div>`+pv.map((p,i)=>p.kind===k?tile(p,i):'').join('');
+  $('provs').innerHTML=grp('⬇️ Liste des serveurs téléchargée automatiquement','download')+grp('📂 Import de tes fichiers de configuration','import');
   $('provSum').textContent=act?act.name:'aucun choisi';
   $('pdet').innerHTML=act?`<b>${esc(act.name)}</b> · ${esc(act.help)}${act.docs?` <a href="${esc(act.docs)}" target="_blank" rel="noopener">Doc officielle ↗</a>`:''}
     <div class="bar">${act.kind==='download'

@@ -1,11 +1,5 @@
 [
   {
-    "id": "fastestvpn", "name": "FastestVPN", "kind": "download",
-    "url": "http://support.fastestvpn.com/download/fastestvpn_ovpn/",
-    "match": "^udp_files/(?P<id>[a-z0-9-]+)-udp\\.ovpn$",
-    "help": "Identifiant et mot de passe de ton compte FastestVPN (les mêmes que dans l’application)."
-  },
-  {
     "id": "nordvpn", "name": "NordVPN", "kind": "download",
     "url": "https://downloads.nordcdn.com/configs/archives/servers/ovpn.zip",
     "match": "^ovpn_udp/(?P<id>(?P<cc>[a-z]{2})(?:-[a-z]{2})?\\d+)\\.nordvpn\\.com\\.udp_2\\.6\\.ovpn$",
@@ -26,13 +20,60 @@
   },
   {
     "id": "ipvanish", "name": "IPVanish", "kind": "download",
-    "url": "https://configs.ipvanish.com/configs/configs.zip",
+    "url": "https://configs.ipvanish.com/openvpn/v2.6.0-0/configs.zip",
     "match": "^ipvanish-(?P<cc>[A-Z]{2})-(?P<city>.+)-(?P<id>[a-z]{3}-[a-z]\\d+)\\.ovpn$",
     "help": "Email (ou identifiant) et mot de passe de ton compte IPVanish."
   },
   {
+    "id": "fastestvpn", "name": "FastestVPN", "kind": "download",
+    "url": "http://support.fastestvpn.com/download/fastestvpn_ovpn/",
+    "match": "^udp_files/(?P<id>[a-z0-9-]+)-udp\\.ovpn$",
+    "help": "Identifiant et mot de passe de ton compte FastestVPN (les mêmes que dans l’application)."
+  },
+  {
+    "id": "torguard", "name": "TorGuard", "kind": "download",
+    "url": "https://torguard.net/downloads/OpenVPN-UDP-Linux.zip",
+    "match": "^OpenVPN-UDP-Linux/TorGuard\\.(?P<id>[^/]+)\\.ovpn$",
+    "help": "Identifiants VPN TorGuard (espace client → « Services » → identifiants VPN), pas forcément ceux du site."
+  },
+  {
+    "id": "vyprvpn", "name": "VyprVPN", "kind": "download",
+    "url": "https://support.vyprvpn.com/hc/article_attachments/46761120489229",
+    "match": "^[^/]+/(?P<id>[^/]+)\\.ovpn$",
+    "help": "Email et mot de passe de ton compte VyprVPN."
+  },
+  {
+    "id": "privatevpn", "name": "PrivateVPN", "kind": "download",
+    "url": "https://privatevpn.com/client/PrivateVPN-TUN.zip",
+    "match": "^PrivateVPN-TUN/UDP/PrivateVPN-(?P<id>(?P<cc>[A-Z]{2})-(?P<city>.+?))-TUN-\\d+\\.ovpn$",
+    "help": "Email et mot de passe de ton compte PrivateVPN."
+  },
+  {
+    "id": "privado", "name": "PrivadoVPN", "kind": "download",
+    "url": "https://privadovpn.com/apps/ovpn_configs.zip",
+    "match": "^(?P<id>[a-z]{3}-\\d{3})\\.default\\.ovpn$",
+    "meta": {"url": "https://privadovpn.com/apps/servers_export.json", "list": "servers", "key": "hostname",
+             "country": "country", "city": "city"},
+    "help": "Identifiant et mot de passe de ton compte PrivadoVPN (l’offre gratuite marche aussi)."
+  },
+  {
+    "id": "cryptostorm", "name": "Cryptostorm", "kind": "download",
+    "url": "https://github.com/cryptostorm/cryptostorm_client_configuration_files/archive/refs/heads/master.zip",
+    "match": "^[^/]+/ecc/(?P<id>[^/]+)_UDP\\.ovpn$",
+    "help": "Identifiant : ton token Cryptostorm. Mot de passe : n’importe quoi (seul le token compte)."
+  },
+  {
+    "id": "vpngate", "name": "VPN Gate (gratuit)", "kind": "download", "format": "vpngate", "min": 3,
+    "url": "https://www.vpngate.net/api/iphone/",
+    "help": "Gratuit et sans compte : des serveurs bénévoles recensés par l’université de Tsukuba (Japon). Pratique pour essayer, mais chaque serveur est tenu par un inconnu qui peut tenir des journaux. Pas pour du sensible. La liste change souvent : mets-la à jour."
+  },
+  {
     "id": "protonvpn", "name": "Proton VPN", "kind": "import",
-    "help": "Identifiants : account.protonvpn.com → « Identifiants OpenVPN / IKEv2 » (différents de ton login Proton). Fichiers : page Téléchargements → configurations OpenVPN (UDP) à importer ici, un par un ou en zip. Les fichiers WireGuard .conf marchent aussi, sans compte."
+    "help": "Identifiants : account.protonvpn.com → « Identifiants OpenVPN / IKEv2 » (différents de ton login Proton). Fichiers : page Téléchargements → configurations OpenVPN (UDP) à importer ici, un par un ou en zip. Les fichiers WireGuard .conf marchent aussi, sans compte. L’offre gratuite fonctionne."
+  },
+  {
+    "id": "expressvpn", "name": "ExpressVPN", "kind": "import",
+    "help": "Sur le site, « Configurer sur d’autres appareils » → « Configuration manuelle » → OpenVPN : note l’identifiant et le mot de passe affichés (pas ton email) et télécharge les .ovpn des pays voulus."
   },
   {
     "id": "cyberghost", "name": "CyberGhost", "kind": "import",
@@ -42,6 +83,42 @@
   {
     "id": "mullvad", "name": "Mullvad", "kind": "import",
     "help": "Site Mullvad → générateur de configuration WireGuard (Linux) : télécharge le zip et importe-le ici. Pas de compte à saisir, la clé est dans les fichiers."
+  },
+  {
+    "id": "windscribe", "name": "Windscribe", "kind": "import",
+    "help": "Site Windscribe → « Générateur de config » : OpenVPN (UDP) avec les identifiants donnés par le générateur, ou WireGuard (.conf, sans compte). L’offre gratuite marche aussi."
+  },
+  {
+    "id": "airvpn", "name": "AirVPN", "kind": "import",
+    "help": "Espace client AirVPN → « Config Generator » : OpenVPN (UDP) ou WireGuard. Les certificats sont dans les fichiers : pas de compte à saisir."
+  },
+  {
+    "id": "ivpn", "name": "IVPN", "kind": "import",
+    "help": "Espace client IVPN → générateur de configuration WireGuard (le plus simple, sans compte à saisir) ou fichiers OpenVPN avec ton identifiant de compte."
+  },
+  {
+    "id": "purevpn", "name": "PureVPN", "kind": "import",
+    "help": "Espace membre PureVPN → configuration manuelle OpenVPN : télécharge les fichiers et utilise les identifiants VPN indiqués (différents de ton email)."
+  },
+  {
+    "id": "hidemyass", "name": "HMA (HideMyAss)", "kind": "import",
+    "help": "Espace client HMA → configuration manuelle OpenVPN : télécharge les fichiers et utilise les identifiants VPN fournis."
+  },
+  {
+    "id": "hideme", "name": "hide.me", "kind": "import",
+    "help": "Espace membre hide.me → configuration manuelle OpenVPN (ou WireGuard) : télécharge les fichiers. Identifiant et mot de passe de ton compte (l’offre gratuite marche)."
+  },
+  {
+    "id": "perfectprivacy", "name": "Perfect Privacy", "kind": "import",
+    "help": "Site Perfect Privacy → téléchargements OpenVPN (Linux, UDP) : importe le zip. Identifiant et mot de passe de ton compte."
+  },
+  {
+    "id": "vpnunlimited", "name": "VPN Unlimited", "kind": "import",
+    "help": "Espace client KeepSolid → configuration manuelle OpenVPN : chaque fichier contient ses certificats, pas de compte à saisir en général."
+  },
+  {
+    "id": "ovpn", "name": "OVPN", "kind": "import",
+    "help": "Espace client OVPN → configuration OpenVPN ou WireGuard pour Linux : importe les fichiers. Identifiant et mot de passe du compte pour OpenVPN."
   },
   {
     "id": "custom", "name": "Autre fournisseur", "kind": "import",

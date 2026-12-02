@@ -41,7 +41,8 @@ FORBIDDEN = {"up", "down", "route-up", "route-pre-down", "ipchange", "tls-verify
              "remote", "resolv-retry", "keysize", "ncp-disable", "block-outside-dns", "register-dns",
              "service", "syslog", "redirect-gateway", "redirect-private", "connection", "machine-readable-output",
              "http-proxy", "socks-proxy", "lladdr", "ifconfig", "route", "route-ipv6", "ifconfig-ipv6",
-             "tun-ipv6", "pull-filter", "echo", "setenv", "auth-nocache"}
+             "tun-ipv6", "pull-filter", "echo", "setenv", "auth-nocache",
+             "keepalive", "ping", "ping-restart", "ping-exit", "inactive"}   # détection de panne : imposée par le moteur
 FILE_OPTS = {"ca", "cert", "key", "tls-auth", "tls-crypt", "tls-crypt-v2", "crl-verify", "pkcs12", "dh",
              "extra-certs", "secret", "auth-gen-token-secret"}
 
@@ -343,7 +344,8 @@ class Engine:
     def end_session(self, name):
         with self.lock:
             tag, self.tag = self.tag, None
-        reason = tag or ("auth" if self.auth_failed else "coupure" if self.ever_up else "echec")
+        reason = tag or ("auth" if self.auth_failed and self.cur["account"] else
+                         "coupure" if self.ever_up else "echec")     # refus sans compte : problème du serveur
         rx, tx = self.session_bytes
         self.db.execute("UPDATE sessions SET end=?, reason=?, rx=?, tx=? WHERE id=? AND end IS NULL",
                         (int(time.time()), reason, rx, tx, self.sid))
@@ -413,7 +415,7 @@ class Engine:
                "--pull-filter", "ignore", "ifconfig-ipv6", "--pull-filter", "ignore", "dhcp-option",
                "--data-ciphers", DATA_CIPHERS + (f":{cipher}" if cipher and cipher.upper() not in DATA_CIPHERS else ""),
                "--data-ciphers-fallback", cipher or "AES-256-CBC", "--allow-compression", "asym",
-               "--connect-retry-max", "2", "--hand-window", "25", "--ping-exit", "60", "--auth-retry", "none", "--verb", "3"]
+               "--connect-retry-max", "2", "--hand-window", "25", "--ping", "10", "--ping-exit", "60", "--auth-retry", "none", "--verb", "3"]
         if acc:
             auth = RUN / "auth"
             fd = os.open(auth, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
