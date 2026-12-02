@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Taupe</title>
+<title>Hydra VPN</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='24' rx='7' fill='url(%23g)'/%3E%3Cpath d='M6.5 19v-6.5a5.5 5.5 0 0 1 11 0V19' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='15.5' r='1.9' fill='white'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -149,7 +149,7 @@ pre{max-height:320px;overflow:auto;font-size:11.5px;background:rgba(0,0,0,.35);b
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 20v-8a7 7 0 0 1 14 0v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16" r="2.2" fill="currentColor"/></svg></div><div>Taupe<small id="sub">creuse ton tunnel, chez n’importe quel VPN</small></div></div>
+    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 20v-8a7 7 0 0 1 14 0v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="16" r="2.2" fill="currentColor"/></svg></div><div>Hydra VPN<small id="sub">une tête tombe, une autre se connecte</small></div></div>
     <div class="pill">Compte <b id="accTop">—</b></div>
   </header>
 
@@ -195,7 +195,7 @@ pre{max-height:320px;overflow:auto;font-size:11.5px;background:rgba(0,0,0,.35);b
         <label class="sw"><input type="checkbox" id="auto" onchange="saveSettings()"><span></span></label></div>
       <div class="th"><label>Ping max (ms)<input type="number" id="maxPing" min="20" max="2000" onchange="saveSettings()"></label>
         <label>Débit min (Mbit/s)<input type="number" id="minMbps" min="0" max="10000" step="0.5" onchange="saveSettings()"></label></div>
-      <div class="row" style="margin-top:14px"><div><b>Coupe-circuit</b><p>Ce qui passe par Taupe (proxys, conteneurs branchés) ne sort jamais par ta vraie connexion quand le tunnel tombe.</p></div></div>
+      <div class="row" style="margin-top:14px"><div><b>Coupe-circuit</b><p>Ce qui passe par Hydra VPN (proxys, conteneurs branchés) ne sort jamais par ta vraie connexion quand le tunnel tombe.</p></div></div>
       <div class="seg" id="ks">
         <button data-v="between" onclick="post('settings',{killswitch:'between'})">Entre serveurs</button>
         <button data-v="always" onclick="post('settings',{killswitch:'always'})">Toujours</button>
@@ -390,7 +390,7 @@ function render(){
   $('use').innerHTML=`
     <div class="use"><span>🧦</span><div class="n"><b>Proxy SOCKS5</b> <code>127.0.0.1:${S.ports.socks}</code><small>Navigateur, client torrent, etc. Coche « DNS via le proxy » (socks5h) pour que les noms de domaine passent aussi par le tunnel.</small></div><button class="ghost sm" onclick="copy('socks5h://127.0.0.1:${S.ports.socks}')">Copier</button></div>
     <div class="use"><span>🌐</span><div class="n"><b>Proxy HTTP / HTTPS</b> <code>127.0.0.1:${S.ports.http}</code><small>Réglages proxy du système ou du navigateur, ou <code>export https_proxy=http://127.0.0.1:${S.ports.http}</code></small></div><button class="ghost sm" onclick="copy('http://127.0.0.1:${S.ports.http}')">Copier</button></div>
-    <div class="use"><span>🐳</span><div class="n"><b>Autres conteneurs Docker</b><small>Ajoute <code>network_mode: "container:taupe"</code> à un service : tout son trafic passe par le tunnel, coupe-circuit compris.</small></div><button class="ghost sm" onclick="copy('network_mode: &quot;container:taupe&quot;')">Copier</button></div>
+    <div class="use"><span>🐳</span><div class="n"><b>Autres conteneurs Docker</b><small>Ajoute <code>network_mode: "container:hydra-vpn"</code> à un service : tout son trafic passe par le tunnel, coupe-circuit compris.</small></div><button class="ghost sm" onclick="copy('network_mode: &quot;container:hydra-vpn&quot;')">Copier</button></div>
     ${S.direct?'<p class="hint">⚠️ VPN coupé exprès : les proxys sortent en direct en ce moment.</p>':''}`;
   const ic={ok:'🟢',switch:'🔀',warn:'🟠',error:'🔴',info:'•'};
   $('log').innerHTML=S.events.length?S.events.map(e=>`<div><time>${new Date(e.t*1000).toLocaleTimeString('fr-FR')}</time><span>${ic[e.kind]||'•'} ${esc(e.text)}</span></div>`).join(''):'<div class="empty">Rien pour l’instant.</div>';

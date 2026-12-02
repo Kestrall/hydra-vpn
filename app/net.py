@@ -52,9 +52,9 @@ class Net:
         boot = ", ".join(x for x in self.bootstrap if not x.startswith("127."))
         boot = f"ip daddr {{ {boot} }} meta l4proto {{ udp, tcp }} th dport 53 accept"
         sh("nft", "-f", "-", input=f"""
-table inet taupe
-delete table inet taupe
-table inet taupe {{
+table inet hydra
+delete table inet hydra
+table inet hydra {{
   set endpoints {{ type ipv4_addr . inet_proto . inet_service; }}
   chain pre {{
     type filter hook prerouting priority mangle; policy accept;
@@ -89,20 +89,20 @@ table inet taupe {{
         """Sortie directe autorisée (VPN coupé exprès, coupe-circuit « entre serveurs »)."""
         if on == self.direct:
             return
-        sh("nft", "flush", "chain", "inet", "taupe", "direct")
+        sh("nft", "flush", "chain", "inet", "hydra", "direct")
         if on:
-            sh("nft", "add", "rule", "inet", "taupe", "direct", "oifname", self.dev, "accept")
+            sh("nft", "add", "rule", "inet", "hydra", "direct", "oifname", self.dev, "accept")
         self.direct = on
 
     def set_endpoints(self, eps):
         """eps : [(ip, 'udp'|'tcp', port)] — seuls ces serveurs VPN sont joignables hors tunnel."""
-        sh("nft", "flush", "set", "inet", "taupe", "endpoints")
+        sh("nft", "flush", "set", "inet", "hydra", "endpoints")
         if eps:
             el = ", ".join(f"{ip} . {proto} . {int(port)}" for ip, proto, port in eps)
-            sh("nft", "add", "element", "inet", "taupe", "endpoints", "{ " + el + " }")
+            sh("nft", "add", "element", "inet", "hydra", "endpoints", "{ " + el + " }")
 
     def blocked(self):
-        out = sh("nft", "list", "chain", "inet", "taupe", "output", check=False)
+        out = sh("nft", "list", "chain", "inet", "hydra", "output", check=False)
         m = re.search(r"counter packets (\d+) bytes (\d+) comment", out)
         return int(m.group(1)) if m else 0
 

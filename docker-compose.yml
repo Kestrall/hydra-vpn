@@ -1,8 +1,8 @@
 services:
-  taupe:
+  hydra-vpn:
     build: .
-    image: taupe
-    container_name: taupe
+    image: ghcr.io/kestrall/hydra-vpn:latest
+    container_name: hydra-vpn
     init: true
     restart: unless-stopped
     cap_add: [NET_ADMIN]                 # tunnel, routes et coupe-circuit, uniquement dans le conteneur
@@ -17,4 +17,4 @@ services:
       - "127.0.0.1:8888:8888"            # proxy HTTP
     environment:
       TZ: Europe/Paris
-      # TAUPE_PASSWORD: "change-moi"    # mot de passe de la page (conseillé si tu l'ouvres au réseau local)
+      # HYDRA_PASSWORD: "change-moi"    # mot de passe de la page (conseillé si tu l'ouvres au réseau local)

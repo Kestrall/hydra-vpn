@@ -1,4 +1,4 @@
-"""Taupe : client VPN multi-fournisseur et multi-compte avec page web, apprentissage et coupe-circuit.
+"""Hydra VPN : client VPN multi-fournisseur et multi-compte avec page web, apprentissage et coupe-circuit.
 
 Un seul processus :
 - Net     : coupe-circuit nftables et routage (net.py) ;
@@ -34,11 +34,11 @@ import socks  # noqa: E402
 from engine import accounts, save_accounts, save_settings, settings  # noqa: E402
 from net import Net  # noqa: E402
 
-PORT = int(os.environ.get("TAUPE_PORT", "8080"))
-SOCKS_PORT = int(os.environ.get("TAUPE_SOCKS_PORT", "1080"))
-HTTP_PROXY_PORT = int(os.environ.get("TAUPE_HTTP_PORT", "8888"))
-PASSWORD = os.environ.get("TAUPE_PASSWORD", "")
-DNS = [x for x in re.split(r"[ ,]+", os.environ.get("TAUPE_DNS", "")) if x] or None
+PORT = int(os.environ.get("HYDRA_PORT", "8080"))
+SOCKS_PORT = int(os.environ.get("HYDRA_SOCKS_PORT", "1080"))
+HTTP_PROXY_PORT = int(os.environ.get("HYDRA_HTTP_PORT", "8888"))
+PASSWORD = os.environ.get("HYDRA_PASSWORD", "")
+DNS = [x for x in re.split(r"[ ,]+", os.environ.get("HYDRA_DNS", "")) if x] or None
 PING_EVERY, PING_WINDOW = 5, 6            # 6 pings = 30 s d'observation
 SPEED_EVERY = 20 * 60
 GRACE = 20                                # secondes après connexion avant de juger
@@ -470,7 +470,7 @@ class H(BaseHTTPRequestHandler):
         if hmac.compare_digest(pw.encode(), PASSWORD.encode()):
             return True
         self.send_response(401)
-        self.send_header("WWW-Authenticate", 'Basic realm="Taupe"')
+        self.send_header("WWW-Authenticate", 'Basic realm="Hydra VPN"')
         self.send_header("Content-Length", "0")
         self.end_headers()
         return False
@@ -524,7 +524,7 @@ class H(BaseHTTPRequestHandler):
 
 def http_proxy():
     """tinyproxy (proxy HTTP/HTTPS), relancé s'il s'arrête."""
-    conf = Path("/run/taupe/tinyproxy.conf")
+    conf = Path("/run/hydra-vpn/tinyproxy.conf")
     conf.parent.mkdir(parents=True, exist_ok=True)
     conf.write_text(f"Port {HTTP_PROXY_PORT}\nListen 0.0.0.0\nTimeout 600\nMaxClients 200\nDisableViaHeader Yes\n"
                     "LogLevel Error\n")
@@ -538,7 +538,7 @@ def main():
     providers.ROOT.mkdir(parents=True, exist_ok=True)
     NET.setup(DNS)
     ENG = engine.Engine(NET, EVENTS)
-    MON.event("info", "Taupe démarré")
+    MON.event("info", "Hydra VPN démarré")
     st = settings()
     if st["provider"] and providers.BY_ID.get(st["provider"], {}).get("kind") == "download" \
             and not providers.servers(st["provider"]):

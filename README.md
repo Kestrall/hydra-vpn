@@ -1,92 +1,159 @@
-# Taupe
+<div align="center">
 
-*Creuse ton tunnel, chez n’importe quel VPN.*
+<img src="docs/logo.svg" width="96" alt="Hydra VPN">
 
-Un client VPN **pour n'importe quel fournisseur**, piloté par une page web, qui tourne dans un conteneur Docker.
-On choisit son fournisseur dans un menu, on ajoute un ou plusieurs comptes, et Taupe s'occupe du reste :
-il choisit le serveur, apprend lesquels sont bons, change seul de serveur quand la qualité baisse, et ne laisse
-**jamais** rien sortir hors du tunnel pendant une coupure.
+# Hydra VPN
 
-## Installation
+**Une tête tombe, une autre se connecte.**<br>
+Un seul tableau de bord pour **n'importe quel VPN** : NordVPN, Surfshark, Proton, Mullvad, CyberGhost, PIA, IPVanish, FastestVPN…
+Il apprend quels serveurs sont les meilleurs, change seul de serveur quand ça rame, et ne laisse **jamais** rien fuiter.
 
-Il faut Docker (Docker Desktop sur Windows et macOS, Docker Engine sur Linux).
+[![Image Docker](https://github.com/Kestrall/hydra-vpn/actions/workflows/docker.yml/badge.svg)](https://github.com/Kestrall/hydra-vpn/actions/workflows/docker.yml)
+[![Licence MIT](https://img.shields.io/badge/licence-MIT-22d3ee)](LICENSE)
+[![Docker](https://img.shields.io/badge/docker-compose%20up-2496ED?logo=docker&logoColor=white)](#-installation)
+[![Python](https://img.shields.io/badge/python-3.12%20·%200%20dépendance-3776AB?logo=python&logoColor=white)](app)
+[![OpenVPN](https://img.shields.io/badge/OpenVPN-2.6-EA7E20?logo=openvpn&logoColor=white)](#-fournisseurs)
+[![WireGuard](https://img.shields.io/badge/WireGuard-oui-88171A?logo=wireguard&logoColor=white)](#-fournisseurs)
+[![Fournisseurs](https://img.shields.io/badge/fournisseurs-9%20+%20le%20tien-7c5cff)](#-fournisseurs)
+[![Plateformes](https://img.shields.io/badge/Linux%20·%20macOS%20·%20Windows-444?logo=linux&logoColor=white)](#-installation)
+[![Étoiles](https://img.shields.io/github/stars/Kestrall/hydra-vpn?style=social)](https://github.com/Kestrall/hydra-vpn/stargazers)
+
+<img src="docs/demo.gif" width="800" alt="Démo de Hydra VPN">
+
+<sub>Captures réalisées avec des données de démonstration.</sub>
+
+</div>
+
+---
+
+## ✨ Pourquoi Hydra VPN
+
+| | |
+|---|---|
+| 🐉 **Multi-fournisseur** | Tous tes abonnements VPN au même endroit. On change de fournisseur d'un clic. |
+| 👥 **Multi-compte** | Un compte refusé ? Hydra passe au suivant, puis à un autre fournisseur. |
+| 🧠 **Mode intelligent** | Chaque connexion est notée (fiabilité, débit, ping). Les meilleurs serveurs reviennent en priorité, et Hydra continue d'en découvrir de nouveaux. |
+| 🔀 **Bascule automatique** | Ping trop haut, pertes, débit en chute : le serveur est écarté et un autre prend le relais. |
+| 🛡️ **Coupe-circuit** | Pendant une panne ou un changement de serveur, **rien** ne sort par ta vraie connexion. DNS compris, IPv6 coupé. |
+| 📊 **En direct** | Ping, débit, tests de vitesse, et des stats qui montrent si la vitesse dépend du serveur, de l'heure ou du hasard. |
+| 🧦 **Proxys intégrés** | SOCKS5 et HTTP pour ton navigateur, ou branche d'autres conteneurs Docker dessus. |
+| 🪶 **Léger** | Une image Alpine, du Python sans dépendance, aucun compte à créer, aucune télémétrie. |
+
+## 🚀 Installation
+
+Il faut seulement [Docker](https://docs.docker.com/get-docker/) (Docker Desktop sur Windows et macOS).
 
 ```sh
-git clone <ce dépôt> taupe
-cd taupe
+git clone https://github.com/Kestrall/hydra-vpn.git
+cd hydra-vpn
 docker compose up -d
 ```
 
-Ouvre ensuite **http://localhost:8080**, choisis ton fournisseur, puis ajoute ton compte.
+Ouvre **http://localhost:8080**, choisis ton fournisseur, ajoute ton compte : c'est connecté.
 
-## Fournisseurs
+<details>
+<summary>Sans cloner : une seule commande <code>docker run</code></summary>
 
-| Fournisseur | Liste des serveurs | Identifiants à saisir |
+```sh
+docker run -d --name hydra-vpn --restart unless-stopped \
+  --cap-add NET_ADMIN --device /dev/net/tun \
+  --sysctl net.ipv6.conf.all.disable_ipv6=1 \
+  -p 127.0.0.1:8080:8080 -p 127.0.0.1:1080:1080 -p 127.0.0.1:8888:8888 \
+  -v hydra-vpn-data:/data \
+  ghcr.io/kestrall/hydra-vpn:latest
+```
+</details>
+
+## 🌍 Fournisseurs
+
+| Fournisseur | Serveurs | Identifiants à saisir |
 |---|---|---|
-| FastestVPN | téléchargée automatiquement | ceux de ton compte |
-| NordVPN | téléchargée automatiquement (7 000+ serveurs) | **identifiants de service** (Nord Account → configuration manuelle), pas ton email |
-| Surfshark | téléchargée automatiquement | **identifiants de service** de la configuration manuelle |
-| Private Internet Access | téléchargée automatiquement | identifiant p1234567 et mot de passe |
-| IPVanish | téléchargée automatiquement | ceux de ton compte |
-| Proton VPN | fichiers .ovpn ou .conf à importer | identifiants OpenVPN / IKEv2 (pas ton login) ; aucun pour WireGuard |
-| CyberGhost | zip « Configurer un appareil » à importer | identifiant et mot de passe générés pour l'appareil |
-| Mullvad | zip WireGuard à importer | aucun |
-| Autre | n'importe quels .ovpn / .conf, seuls ou en zip | si les fichiers le demandent |
+| **NordVPN** | ⬇️ auto (7 000+, rangés par pays) | les *service credentials* (configuration manuelle), **pas** ton email |
+| **Surfshark** | ⬇️ auto | les identifiants de service de la configuration manuelle |
+| **Private Internet Access** | ⬇️ auto | identifiant p1234567 et mot de passe |
+| **IPVanish** | ⬇️ auto | ceux de ton compte |
+| **FastestVPN** | ⬇️ auto | ceux de ton compte |
+| **Proton VPN** | 📂 import .ovpn / .conf | identifiants OpenVPN / IKEv2 ; aucun en WireGuard |
+| **CyberGhost** | 📂 import du zip « Configurer un appareil » | ceux générés pour l'appareil |
+| **Mullvad** | 📂 import du zip WireGuard | aucun |
+| **N'importe quel autre** | 📂 import .ovpn / .conf / .zip | si les fichiers le demandent |
 
-La page du fournisseur indique où trouver les identifiants. On peut enregistrer **plusieurs comptes, chez plusieurs
-fournisseurs**. Si un compte est refusé par 3 serveurs différents, Taupe passe au compte suivant, du même
-fournisseur d'abord, puis d'un autre.
+⬇️ auto = Hydra télécharge la liste officielle du fournisseur. Les cinq ont été validés jusqu'à l'authentification.<br>
+La page explique pour chaque fournisseur où trouver les identifiants.
 
-Pour ajouter un fournisseur qui publie un zip de configs, il suffit d'une entrée dans `app/providers.json`
-(adresse du zip et expression régulière qui repère les fichiers UDP).
+**Ajouter un fournisseur** : si le fournisseur publie un zip de configs OpenVPN, il suffit d'ajouter une entrée
+dans [`app/providers.json`](app/providers.json) (adresse du zip et expression régulière des fichiers).
+Les PR sont les bienvenues !
 
-## Faire passer son trafic par le VPN
+## 📸 Captures
 
-Le VPN tourne dans le conteneur. Rien ne change sur le PC tant qu'on n'utilise pas l'un de ces moyens :
+<p align="center">
+  <img src="docs/dashboard.png" width="800" alt="Tableau de bord"><br><br>
+  <img src="docs/fournisseurs.png" width="800" alt="Choix du fournisseur"><br><br>
+  <img src="docs/serveurs.png" width="800" alt="Serveurs et automatismes"><br><br>
+  <img src="docs/apprentissage.png" width="800" alt="Apprentissage"><br><br>
+  <img src="docs/comptes-proxys.png" width="800" alt="Comptes et proxys">
+</p>
 
-- **Proxy SOCKS5** `127.0.0.1:1080` : navigateur, client torrent… Active « DNS via le proxy » (socks5h).
-- **Proxy HTTP/HTTPS** `127.0.0.1:8888` : réglages proxy du système ou du navigateur, `https_proxy=…`.
-- **Autres conteneurs** : `network_mode: "container:taupe"`, ou `network_mode: "service:taupe"` dans ce
-  même `docker-compose.yml`. Tout leur trafic passe par le tunnel, coupe-circuit compris.
+## 🔌 Faire passer son trafic par le VPN
 
-## Ce que fait Taupe
+Le VPN tourne **dans le conteneur** : ton PC n'est pas modifié. Trois façons de passer par le tunnel :
 
-- **Modes** : 🧠 intelligent (par défaut), 🎲 hasard pur, un pays, ou un serveur fixe.
-- **Apprentissage** (SQLite, `data/stats.db`) : chaque connexion et sa raison de fin, le ping et les octets
-  minute par minute, et des tests de vitesse. Chaque serveur reçoit une note sur 100 (fiabilité × débit et ping),
-  où les mesures récentes comptent plus. En mode intelligent, la connexion se fait 80 à 90 % du temps parmi le
-  top 5, et le reste du temps sur un serveur à découvrir.
-- **Bascule automatique** : ping médian trop haut sur 30 s, au moins 50 % de pertes, ou deux tests de vitesse
-  sous le seuil. Le serveur est alors écarté 30 min et un autre est choisi.
-- **Coupe-circuit** (nftables, dans le conteneur) : seul le serveur VPN en cours est joignable hors tunnel.
-  - « Entre serveurs » (par défaut) : rien ne sort pendant une panne ou une bascule ; si tu coupes le VPN
-    toi-même, les proxys sortent en direct.
-  - « Toujours » : jamais de sortie directe.
-- **DNS** : les proxys résolvent par le tunnel (1.1.1.1 et 9.9.9.9, réglables avec `TAUPE_DNS`). Seule
-  l'adresse du serveur VPN est cherchée hors tunnel, avant la connexion.
-- **IPv6** est coupé dans le conteneur, donc aucune fuite par là.
-- **OpenVPN et WireGuard**. Les configs importées sont nettoyées : directives qui lancent des scripts,
-  fichiers hors du dossier, réglages qui casseraient le routage.
+| Moyen | Adresse | Pour quoi |
+|---|---|---|
+| Proxy SOCKS5 | `127.0.0.1:1080` | navigateur, client torrent… (active « DNS via le proxy » / socks5h) |
+| Proxy HTTP/HTTPS | `127.0.0.1:8888` | réglages proxy du système, `https_proxy=http://127.0.0.1:8888` |
+| Réseau Docker | `network_mode: "container:hydra-vpn"` | n'importe quel conteneur : tout son trafic passe par le tunnel |
 
-## Réglages (variables d'environnement)
+## 🧠 Comment ça marche
+
+- **Note par serveur** = fiabilité × (60 % débit + 40 % ping). Les mesures récentes pèsent plus (demi-vie de 14 jours),
+  et le débit du moment de la journée compte dès qu'il y a assez de mesures.
+- **Choix** : 80 à 90 % du temps parmi le top 5, par tirage pondéré, le reste en découverte. Hydra ne s'enferme jamais sur un seul serveur.
+- **Fins de session** étiquetées (échec, coupure, ping, perte, débit, identifiants refusés, manuel) : un changement
+  de serveur demandé par toi ne pénalise pas le serveur.
+- **Coupe-circuit** en nftables : hors du tunnel, seul le serveur VPN en cours est joignable. Les réponses à la page et
+  aux proxys repartent par le réseau Docker grâce à un marquage de connexion.
+- **Configs importées nettoyées** : les directives qui lancent des scripts, lisent des fichiers hors du dossier ou
+  cassent le routage sont retirées.
+
+## ⚙️ Réglages
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `TAUPE_PASSWORD` | vide | mot de passe de la page (identifiant libre). **Conseillé** si tu ouvres les ports au réseau local |
-| `TAUPE_DNS` | `1.1.1.1 9.9.9.9` | DNS utilisés par le tunnel |
-| `TZ` | `Europe/Paris` | fuseau, pour les statistiques par moment de la journée |
+| `HYDRA_PASSWORD` | vide | mot de passe de la page (identifiant libre). **Conseillé** si tu ouvres les ports au réseau local |
+| `HYDRA_DNS` | `1.1.1.1 9.9.9.9` | DNS utilisés à travers le tunnel |
+| `TZ` | `Europe/Paris` | fuseau des statistiques par moment de la journée |
 
-Par défaut, les ports ne sont ouverts qu'à ce PC (`127.0.0.1`). Pour partager les proxys avec le réseau local,
-remplace `127.0.0.1:` par `0.0.0.0:` dans `docker-compose.yml` **et** mets un mot de passe.
+Par défaut, les ports ne sont ouverts qu'à ce PC (`127.0.0.1`). Pour partager les proxys avec le réseau local, remplace
+`127.0.0.1:` par `0.0.0.0:` dans `docker-compose.yml` **et** mets un mot de passe.
 
-## Données
+Tes données restent dans `./data` : comptes (fichier lisible par root uniquement), réglages, listes de serveurs, apprentissage.
 
-Tout est dans `./data` : `accounts.json` (identifiants, lisibles par root uniquement), `settings.json`,
-les listes de serveurs et `stats.db`. Pour repartir de zéro : `docker compose down`, puis supprime `data/`.
+## ❓ FAQ
 
-## Limites
+<details><summary><b>« AUTH_FAILED » avec NordVPN ou Surfshark ?</b></summary>
+Ils demandent des identifiants de <b>service</b>, différents de ton email et de ton mot de passe. La page indique où les trouver.
+</details>
+<details><summary><b>Ça change l'IP de tout mon PC ?</b></summary>
+Non, seulement ce qui passe par les proxys ou les conteneurs branchés. C'est voulu : tu choisis quelles applis passent par le VPN.
+</details>
+<details><summary><b>WireGuard ne démarre pas ?</b></summary>
+Il faut le module noyau <code>wireguard</code> sur la machine hôte. Il est présent sur les noyaux Linux récents et dans Docker Desktop.
+</details>
+<details><summary><b>Mes identifiants partent-ils quelque part ?</b></summary>
+Non. Ils restent dans <code>./data</code> et ne sont envoyés qu'au serveur VPN de ton fournisseur. Il n'y a aucune télémétrie.
+</details>
 
-- WireGuard a besoin du module noyau `wireguard` sur la machine hôte. Il est présent sur les noyaux Linux récents
-  et dans Docker Desktop.
-- Le proxy SOCKS5 gère CONNECT (TCP), pas l'UDP.
-- Fournisseurs à import manuel : pense à réimporter si le fournisseur change ses serveurs.
+## 🇬🇧 In English
+
+Hydra VPN is a self-hosted web dashboard that drives **any VPN provider** (NordVPN, Surfshark, Proton, Mullvad, CyberGhost,
+PIA, IPVanish, FastestVPN, or your own `.ovpn` / WireGuard files) from a single Docker container. It handles several accounts across providers,
+learns which servers perform best, fails over automatically, and enforces a strict nftables kill switch. Run
+`docker compose up -d`, open `http://localhost:8080`, then route apps through the built-in SOCKS5 (`:1080`) or HTTP (`:8888`) proxy,
+or use `network_mode: "container:hydra-vpn"`. The UI is in French for now; translations are welcome.
+
+## ⚖️ Licence
+
+[MIT](LICENSE). Hydra VPN n'est affilié à aucun fournisseur de VPN : les noms cités appartiennent à leurs propriétaires.
+Il te faut un abonnement chez le fournisseur de ton choix. Utilise-le dans le respect de ses conditions et des lois de ton pays.

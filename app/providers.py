@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-DATA = Path(os.environ.get("TAUPE_DATA", "/data"))
+DATA = Path(os.environ.get("HYDRA_DATA", "/data"))
 ROOT = DATA / "providers"
 CATALOG = json.loads((HERE / "providers.json").read_text())
 BY_ID = {p["id"]: p for p in CATALOG}
@@ -141,7 +141,7 @@ def update(pid):
     p = BY_ID[pid]
     if p["kind"] != "download":
         raise ValueError("ce fournisseur s'importe à la main")
-    req = urllib.request.Request(p["url"], headers={"User-Agent": "taupe"})
+    req = urllib.request.Request(p["url"], headers={"User-Agent": "hydra-vpn"})
     buf = io.BytesIO()
     with urllib.request.urlopen(req, timeout=60) as r:
         while chunk := r.read(1 << 20):
