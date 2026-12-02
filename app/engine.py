@@ -22,7 +22,7 @@ import providers
 from net import sh
 
 DATA = providers.DATA
-RUN = Path("/run/bigvpn")
+RUN = Path("/run/taupe")
 SETTINGS = DATA / "settings.json"
 ACCOUNTS = DATA / "accounts.json"
 DEFAULTS = {"provider": None, "account": None, "mode": "smart", "enabled": False,

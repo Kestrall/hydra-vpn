@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BigVPN</title>
+<title>Taupe</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e8793a'/%3E%3Cpath d='M7 25v-8a9 9 0 0 1 18 0v8' fill='none' stroke='%230e0b08' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='21' r='2.6' fill='%230e0b08'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#07090f; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.08); --txt:#e8ecf4; --mut:#8a93a6;
-  --acc:#7c5cff; --acc2:#22d3ee; --ok:#34d399; --warn:#fbbf24; --ko:#f87171; --r:18px;
+  --bg:#0e0b08; --card:rgba(255,236,214,.04); --line:rgba(255,226,196,.09); --txt:#f4ede4; --mut:#a3968a;
+  --acc:#e8793a; --acc2:#f2c46d; --ok:#4ade80; --warn:#facc15; --ko:#f87171; --r:18px;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--txt);
-  background:radial-gradient(1200px 600px at 10% -10%,rgba(124,92,255,.25),transparent 60%),
-             radial-gradient(900px 500px at 110% 10%,rgba(34,211,238,.15),transparent 60%),var(--bg);
+  background:radial-gradient(1100px 620px at 8% -12%,rgba(232,121,58,.22),transparent 62%),
+             radial-gradient(900px 520px at 108% 6%,rgba(132,140,60,.16),transparent 60%),var(--bg);
   min-height:100vh}
 .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px;letter-spacing:-.02em}
 .logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
-  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 30px rgba(124,92,255,.45)}
+  background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 8px 30px rgba(232,121,58,.45)}
 .brand small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
 .pill{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--card);
   border:1px solid var(--line);font-size:13px;color:var(--mut)}
@@ -52,7 +53,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;ma
 .chip b{color:var(--txt);font-weight:600;font-variant-numeric:tabular-nums}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 button{font:inherit;font-size:14px;font-weight:600;border:0;border-radius:12px;padding:11px 16px;cursor:pointer;color:#fff;
-  background:linear-gradient(135deg,var(--acc),#5b8cff);box-shadow:0 6px 20px -6px rgba(124,92,255,.7);transition:.15s}
+  background:linear-gradient(135deg,var(--acc),#c2552a);box-shadow:0 6px 20px -6px rgba(232,121,58,.7);transition:.15s}
 button:hover{transform:translateY(-1px);filter:brightness(1.1)} button:disabled{opacity:.5;cursor:wait;transform:none}
 button.ghost{background:rgba(255,255,255,.06);box-shadow:none;border:1px solid var(--line);color:var(--txt)}
 button.danger{background:rgba(248,113,113,.12);box-shadow:none;border:1px solid rgba(248,113,113,.35);color:#fecaca}
@@ -77,9 +78,9 @@ input:focus{border-color:var(--acc)}
 .srv{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);
   border:1px solid transparent;cursor:pointer;transition:.12s;font-size:14px}
 .srv:hover{background:rgba(255,255,255,.08)} .srv .f{font-size:22px} .srv small{display:block;color:var(--mut);font-size:11.5px}
-.srv.sel{border-color:var(--acc);background:rgba(124,92,255,.14)}
+.srv.sel{border-color:var(--acc);background:rgba(232,121,58,.14)}
 .srv.cur .f{filter:drop-shadow(0 0 8px var(--ok))}
-.srv.rand{grid-column:1/-1;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(34,211,238,.1))}
+.srv.rand{grid-column:1/-1;background:linear-gradient(135deg,rgba(232,121,58,.18),rgba(242,196,109,.1))}
 
 /* interrupteurs */
 .row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line)}
@@ -110,15 +111,15 @@ h3{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 10px}
 .blocks .b{display:grid;grid-template-columns:120px 1fr 70px;align-items:center;gap:10px;font-size:13px;margin:8px 0}
 .blocks .bar{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}.blocks .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .tbl{max-height:360px;overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;position:sticky;top:0;background:#10131c}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;position:sticky;top:0;background:#17120d}
 td{padding:7px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{display:inline-flex;align-items:center;gap:8px}.note i{display:inline-block;height:6px;border-radius:4px;width:60px;background:rgba(255,255,255,.08);overflow:hidden}.note i b{display:block;height:100%}
 .seg{display:flex;gap:4px;margin-top:12px;padding:4px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
 .seg button{flex:1;background:none;box-shadow:none;color:var(--mut);font-size:12.5px;padding:8px 6px;border-radius:9px}
-.seg button.on{background:linear-gradient(135deg,var(--acc),#5b8cff);color:#fff}
+.seg button.on{background:linear-gradient(135deg,var(--acc),#c2552a);color:#fff}
 .kshelp{color:var(--mut);font-size:12.5px;line-height:1.45;margin:8px 0 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);opacity:0;transition:.25s;
-  background:#161a26;border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:14px;z-index:9;
+  background:#1c160f;border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-size:14px;z-index:9;
   box-shadow:0 20px 50px rgba(0,0,0,.5);max-width:90vw}
 .toast.on{opacity:1;transform:translateX(-50%)} .toast.err{border-color:rgba(248,113,113,.5)}
 .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-1px}
@@ -126,7 +127,7 @@ td{padding:7px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular
 .provs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .prov{display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:12px;background:rgba(255,255,255,.035);
   border:1px solid transparent;cursor:pointer;transition:.12s;font-size:14px;min-width:0}
-.prov:hover{background:rgba(255,255,255,.08)}.prov.sel{border-color:var(--acc);background:rgba(124,92,255,.14)}
+.prov:hover{background:rgba(255,255,255,.08)}.prov.sel{border-color:var(--acc);background:rgba(232,121,58,.14)}
 .prov .av{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:750;font-size:15px;color:#fff}
 .prov div{min-width:0}.prov b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .prov small{display:block;color:var(--mut);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -134,20 +135,21 @@ td{padding:7px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular
 .pdet .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 .pdet a{color:var(--acc2)}
 select{font:inherit;font-size:14px;color:var(--txt);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:11px;padding:10px 12px;outline:none}
-select option{background:#10131c}
+select option{background:#17120d}
 .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mut);white-space:nowrap}
 .hint{color:var(--mut);font-size:12.5px;line-height:1.45;margin:10px 0 0}
 .use{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
 .use:first-of-type{border-top:0;padding-top:0}.use .n{flex:1;min-width:0}.use small{display:block;color:var(--mut);font-size:12px}
-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:rgba(255,255,255,.07);padding:2px 7px;border-radius:7px;color:#c4b5fd}
-pre{max-height:320px;overflow:auto;font-size:11.5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-all;color:#b7c0d3}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:rgba(255,255,255,.07);padding:2px 7px;border-radius:7px;color:#f6c99a}
+pre{max-height:320px;overflow:auto;font-size:11.5px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;white-space:pre-wrap;word-break:break-all;color:#c9bcae}
 .srv.cc .f{font-size:24px}
+.logo{color:#1a1006}.brand{letter-spacing:-.01em}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><div class="logo">⚡</div><div>BigVPN<small id="sub">client VPN multi-fournisseur</small></div></div>
+    <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><path d="M5 26V16a11 11 0 0 1 22 0v10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M11 26v-9a5 5 0 0 1 10 0v9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".5"/><circle cx="16" cy="22.5" r="2.4" fill="currentColor"/></svg></div><div>Taupe<small id="sub">creuse ton tunnel, chez n’importe quel VPN</small></div></div>
     <div class="pill">Compte <b id="accTop">—</b></div>
   </header>
 
@@ -193,7 +195,7 @@ pre{max-height:320px;overflow:auto;font-size:11.5px;background:rgba(0,0,0,.35);b
         <label class="sw"><input type="checkbox" id="auto" onchange="saveSettings()"><span></span></label></div>
       <div class="th"><label>Ping max (ms)<input type="number" id="maxPing" min="20" max="2000" onchange="saveSettings()"></label>
         <label>Débit min (Mbit/s)<input type="number" id="minMbps" min="0" max="10000" step="0.5" onchange="saveSettings()"></label></div>
-      <div class="row" style="margin-top:14px"><div><b>Coupe-circuit</b><p>Ce qui passe par BigVPN (proxys, conteneurs branchés) ne sort jamais par ta vraie connexion quand le tunnel tombe.</p></div></div>
+      <div class="row" style="margin-top:14px"><div><b>Coupe-circuit</b><p>Ce qui passe par Taupe (proxys, conteneurs branchés) ne sort jamais par ta vraie connexion quand le tunnel tombe.</p></div></div>
       <div class="seg" id="ks">
         <button data-v="between" onclick="post('settings',{killswitch:'between'})">Entre serveurs</button>
         <button data-v="always" onclick="post('settings',{killswitch:'always'})">Toujours</button>
@@ -239,7 +241,7 @@ const country=cc=>{if(!cc)return '';try{return REG?REG.of(cc):cc}catch(e){return
 const flag=cc=>cc&&/^[A-Z]{2}$/.test(cc)?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt())):'🌐';
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const label=s=>s?(s.cc?country(s.cc)+(s.city?' · '+s.city:''):(s.city||s.id)):'—';
-const PCOL=['#7c5cff','#22d3ee','#f472b6','#34d399','#fbbf24','#60a5fa','#f87171','#a78bfa','#2dd4bf'];
+const PCOL=['#e8793a','#b4883e','#8a9a46','#c0573e','#6f8f7a','#a8744f','#d09a52','#7d6a58','#9c7a3c'];
 let S={}, P={providers:[],accounts:[]}, SRV=[], SRVKEY='', ST=null, busy=false, lastSrvKey='', lastAccKey='', logOpen=false;
 
 function toast(msg,err){const t=$('toast');t.textContent=msg;t.className='toast on'+(err?' err':'');clearTimeout(t._h);t._h=setTimeout(()=>t.className='toast',3500)}
@@ -374,7 +376,7 @@ function render(){
   $('mSpeed').innerHTML=S.speed_running?'<span class="spin"></span>':S.speed?`<span style="color:${S.speed.mbps<S.settings.min_mbps?'var(--ko)':'inherit'}">${fmt(S.speed.mbps)}</span><small>Mbit/s</small>`:'—';
   $('mSpeedS').textContent=S.speed?'il y a '+dur(Math.floor(Date.now()/1000-S.speed.at)).replace(/ \d+ s$/,'').replace(/^0 s$/,'quelques s'):'toutes les 20 min';
   $('bSpeed').disabled=S.speed_running||st!=='connected';
-  chart($('cRate'),[{data:S.rx,color:'#22d3ee',fill:'rgba(34,211,238,.25)'},{data:S.tx,color:'#7c5cff',fill:'rgba(124,92,255,.18)'}],{unit:'',min:1,slots:120});
+  chart($('cRate'),[{data:S.rx,color:'#f2c46d',fill:'rgba(242,196,109,.25)'},{data:S.tx,color:'#e8793a',fill:'rgba(232,121,58,.18)'}],{unit:'',min:1,slots:120});
   chart($('cPing'),[{data:pings}],{bars:true,line:max,min:50,slots:60});
 
   if(document.activeElement.type!=='number'){$('maxPing').value=S.settings.max_ping;$('minMbps').value=S.settings.min_mbps}
@@ -388,7 +390,7 @@ function render(){
   $('use').innerHTML=`
     <div class="use"><span>🧦</span><div class="n"><b>Proxy SOCKS5</b> <code>127.0.0.1:${S.ports.socks}</code><small>Navigateur, client torrent, etc. Coche « DNS via le proxy » (socks5h) pour que les noms de domaine passent aussi par le tunnel.</small></div><button class="ghost sm" onclick="copy('socks5h://127.0.0.1:${S.ports.socks}')">Copier</button></div>
     <div class="use"><span>🌐</span><div class="n"><b>Proxy HTTP / HTTPS</b> <code>127.0.0.1:${S.ports.http}</code><small>Réglages proxy du système ou du navigateur, ou <code>export https_proxy=http://127.0.0.1:${S.ports.http}</code></small></div><button class="ghost sm" onclick="copy('http://127.0.0.1:${S.ports.http}')">Copier</button></div>
-    <div class="use"><span>🐳</span><div class="n"><b>Autres conteneurs Docker</b><small>Ajoute <code>network_mode: "container:bigvpn"</code> à un service : tout son trafic passe par le tunnel, coupe-circuit compris.</small></div><button class="ghost sm" onclick="copy('network_mode: &quot;container:bigvpn&quot;')">Copier</button></div>
+    <div class="use"><span>🐳</span><div class="n"><b>Autres conteneurs Docker</b><small>Ajoute <code>network_mode: "container:taupe"</code> à un service : tout son trafic passe par le tunnel, coupe-circuit compris.</small></div><button class="ghost sm" onclick="copy('network_mode: &quot;container:taupe&quot;')">Copier</button></div>
     ${S.direct?'<p class="hint">⚠️ VPN coupé exprès : les proxys sortent en direct en ce moment.</p>':''}`;
   const ic={ok:'🟢',switch:'🔀',warn:'🟠',error:'🔴',info:'•'};
   $('log').innerHTML=S.events.length?S.events.map(e=>`<div><time>${new Date(e.t*1000).toLocaleTimeString('fr-FR')}</time><span>${ic[e.kind]||'•'} ${esc(e.text)}</span></div>`).join(''):'<div class="empty">Rien pour l’instant.</div>';
@@ -404,7 +406,7 @@ function renderStats(){
   if(!ST||!ST.servers){$('stSum').textContent='';$('stVerdict').innerHTML='';$('stBlocks').innerHTML='';$('stRows').innerHTML='';$('stUntested').textContent='';return}
   $('stSum').textContent=ST.sessions?`${ST.sessions} connexions · ${ST.tests} tests de vitesse · depuis ${ago(ST.since)}`:'';
   const v=ST.verdict;
-  $('stVerdict').innerHTML=v?`<div class="verdict"><div style="flex:${v.server};background:#7c5cff">serveur ${v.server} %</div><div style="flex:${v.hour};background:#22d3ee;color:#04222a">heure ${v.hour} %</div><div style="flex:${v.random};background:rgba(255,255,255,.12)">hasard ${v.random} %</div></div>
+  $('stVerdict').innerHTML=v?`<div class="verdict"><div style="flex:${v.server};background:#e8793a">serveur ${v.server} %</div><div style="flex:${v.hour};background:#f2c46d;color:#2a1a06">heure ${v.hour} %</div><div style="flex:${v.random};background:rgba(255,255,255,.12)">hasard ${v.random} %</div></div>
     <div class="vtxt">Ce qui explique les écarts de débit mesurés : ${v.server>=50?'<b>surtout le choix du serveur</b>, c’est donc utile de retenir les bons':v.random>=50?'<b>surtout le hasard</b> : les serveurs se valent à peu près':'un mélange'}${v.hour>=15?', et <b>l’heure compte</b> (voir ci-dessous)':''}.</div>`
     :`<div class="vtxt">Pas encore assez de mesures pour dire si c’est le serveur, l’heure ou le hasard (il faut ~20 tests de vitesse sur 3 serveurs ; il y en a ${ST.tests}). L’apprentissage se nourrit tout seul : un test à chaque connexion puis toutes les 20 min.</div>`;
   const mx=Math.max(1,...ST.blocks.map(b=>b.mbps));

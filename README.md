@@ -1,7 +1,9 @@
-# BigVPN
+# Taupe
+
+*Creuse ton tunnel, chez n’importe quel VPN.*
 
 Un client VPN **pour n'importe quel fournisseur**, piloté par une page web, qui tourne dans un conteneur Docker.
-On choisit son fournisseur dans un menu, on ajoute un ou plusieurs comptes, et BigVPN s'occupe du reste :
+On choisit son fournisseur dans un menu, on ajoute un ou plusieurs comptes, et Taupe s'occupe du reste :
 il choisit le serveur, apprend lesquels sont bons, change seul de serveur quand la qualité baisse, et ne laisse
 **jamais** rien sortir hors du tunnel pendant une coupure.
 
@@ -10,8 +12,8 @@ il choisit le serveur, apprend lesquels sont bons, change seul de serveur quand 
 Il faut Docker (Docker Desktop sur Windows et macOS, Docker Engine sur Linux).
 
 ```sh
-git clone <ce dépôt> bigvpn
-cd bigvpn
+git clone <ce dépôt> taupe
+cd taupe
 docker compose up -d
 ```
 
@@ -32,7 +34,7 @@ Ouvre ensuite **http://localhost:8080**, choisis ton fournisseur, puis ajoute to
 | Autre | n'importe quels .ovpn / .conf, seuls ou en zip | si les fichiers le demandent |
 
 La page du fournisseur indique où trouver les identifiants. On peut enregistrer **plusieurs comptes, chez plusieurs
-fournisseurs**. Si un compte est refusé par 3 serveurs différents, BigVPN passe au compte suivant, du même
+fournisseurs**. Si un compte est refusé par 3 serveurs différents, Taupe passe au compte suivant, du même
 fournisseur d'abord, puis d'un autre.
 
 Pour ajouter un fournisseur qui publie un zip de configs, il suffit d'une entrée dans `app/providers.json`
@@ -44,10 +46,10 @@ Le VPN tourne dans le conteneur. Rien ne change sur le PC tant qu'on n'utilise p
 
 - **Proxy SOCKS5** `127.0.0.1:1080` : navigateur, client torrent… Active « DNS via le proxy » (socks5h).
 - **Proxy HTTP/HTTPS** `127.0.0.1:8888` : réglages proxy du système ou du navigateur, `https_proxy=…`.
-- **Autres conteneurs** : `network_mode: "container:bigvpn"`, ou `network_mode: "service:bigvpn"` dans ce
+- **Autres conteneurs** : `network_mode: "container:taupe"`, ou `network_mode: "service:taupe"` dans ce
   même `docker-compose.yml`. Tout leur trafic passe par le tunnel, coupe-circuit compris.
 
-## Ce que fait BigVPN
+## Ce que fait Taupe
 
 - **Modes** : 🧠 intelligent (par défaut), 🎲 hasard pur, un pays, ou un serveur fixe.
 - **Apprentissage** (SQLite, `data/stats.db`) : chaque connexion et sa raison de fin, le ping et les octets
@@ -60,7 +62,7 @@ Le VPN tourne dans le conteneur. Rien ne change sur le PC tant qu'on n'utilise p
   - « Entre serveurs » (par défaut) : rien ne sort pendant une panne ou une bascule ; si tu coupes le VPN
     toi-même, les proxys sortent en direct.
   - « Toujours » : jamais de sortie directe.
-- **DNS** : les proxys résolvent par le tunnel (1.1.1.1 et 9.9.9.9, réglables avec `BIGVPN_DNS`). Seule
+- **DNS** : les proxys résolvent par le tunnel (1.1.1.1 et 9.9.9.9, réglables avec `TAUPE_DNS`). Seule
   l'adresse du serveur VPN est cherchée hors tunnel, avant la connexion.
 - **IPv6** est coupé dans le conteneur, donc aucune fuite par là.
 - **OpenVPN et WireGuard**. Les configs importées sont nettoyées : directives qui lancent des scripts,
@@ -70,8 +72,8 @@ Le VPN tourne dans le conteneur. Rien ne change sur le PC tant qu'on n'utilise p
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `BIGVPN_PASSWORD` | vide | mot de passe de la page (identifiant libre). **Conseillé** si tu ouvres les ports au réseau local |
-| `BIGVPN_DNS` | `1.1.1.1 9.9.9.9` | DNS utilisés par le tunnel |
+| `TAUPE_PASSWORD` | vide | mot de passe de la page (identifiant libre). **Conseillé** si tu ouvres les ports au réseau local |
+| `TAUPE_DNS` | `1.1.1.1 9.9.9.9` | DNS utilisés par le tunnel |
 | `TZ` | `Europe/Paris` | fuseau, pour les statistiques par moment de la journée |
 
 Par défaut, les ports ne sont ouverts qu'à ce PC (`127.0.0.1`). Pour partager les proxys avec le réseau local,

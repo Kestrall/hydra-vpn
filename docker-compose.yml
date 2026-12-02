@@ -1,8 +1,8 @@
 services:
-  bigvpn:
+  taupe:
     build: .
-    image: bigvpn
-    container_name: bigvpn
+    image: taupe
+    container_name: taupe
     init: true
     restart: unless-stopped
     cap_add: [NET_ADMIN]                 # tunnel, routes et coupe-circuit, uniquement dans le conteneur
@@ -17,4 +17,4 @@ services:
       - "127.0.0.1:8888:8888"            # proxy HTTP
     environment:
       TZ: Europe/Paris
-      # BIGVPN_PASSWORD: "change-moi"    # mot de passe de la page (conseillé si tu l'ouvres au réseau local)
+      # TAUPE_PASSWORD: "change-moi"    # mot de passe de la page (conseillé si tu l'ouvres au réseau local)
